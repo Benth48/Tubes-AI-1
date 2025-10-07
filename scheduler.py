@@ -41,7 +41,7 @@ def main():
     # Argumen untuk genetic algorithm
     parser.add_argument('--generations', type=int, default=100, help='Jumlah generasi')
     parser.add_argument('--population', type=int, default=50, help='Ukuran populasi')
-    parser.add_argument('--seed', type=int, default=None, help='Random seed untuk reproduksibilitas')
+
 
     args = parser.parse_args()
 
@@ -58,7 +58,7 @@ def main():
     3. Simulated Annealing
     """
     if args.algoritma == "genetic":
-        genetic()
+        genetic(input_data)
     else:
         print("placeholder untuk algoritma lain")
         pass
