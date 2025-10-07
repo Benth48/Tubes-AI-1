@@ -1,2 +1,4 @@
 input.json
 *.xlsx
+__pycache__/
+*.pyc
