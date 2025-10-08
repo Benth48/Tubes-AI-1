@@ -3,6 +3,35 @@ import random
 import math
 import pandas as pd
 
+def fitness(state):
+
+    fitness_score = 0 # smaller is best
+
+    # cek apakah ada konflik
+    for i in range(len(state)): # untuk setiap kelas acuan
+        for j in range(len(state[i].waktu)): # untuk setiap waktu kelas acuan
+            for k in range (state[i].waktu[j]): # untuk setiap durasi kelas acuan
+                
+                waktu_acuan = state[i].waktu[j]
+                waktu_acuan[1] += k
+
+                for l in range(i, len(state)): # untuk setiap kelas pembanding termasuk kelas acuan untuk setiap durasi
+                    
+                    itter = 0
+                    if i == l:
+                        itter = j + 1
+                    else:
+                        itter = 0
+                    
+                    for m in range(itter, len(state[l].waktu)): # untuk setiap waktu kelas pembanding
+                        for n in range(state[l].durasi[m]): # untuk setiap durasi kelas pembanding
+                            waktu_pembanding = state[l].waktu[m]
+                            waktu_pembanding[1] += n
+                            if (waktu_acuan == waktu_pembanding ):
+                                fitness_score += 1
+    return fitness_score
+
+
 def genetic(input_data):
     print("Genetic Algorithm module")
     # print("Input data:", input_data)
