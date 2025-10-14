@@ -92,6 +92,26 @@ def fitness(state, input_data=None):
                         fitness_score += (state[i]["jumlah_mahasiswa"] - input_data["ruangan"][k]["kuota"])
                         print("overload", state[i]["kode"], "jumlah mahasiswa", state[i]["jumlah_mahasiswa"], "kuota ruangan", input_data["ruangan"][k]["kuota"], "ruangan", state[i]["ruangan"][j])
                     
+    # cek apakah ada kelas yang di satu hari terdapat 2 sesi yang sama namum terpisah dan ruangan berbeda
+    for i in range(len(state)):
+        for j in range(len(state[i]["waktu"])):
+            for k in range(j + 1, len(state[i]["waktu"])):
+                if state[i]["waktu"][j][0] == state[i]["waktu"][k][0]:
+
+                    # cek apakah ruangan berbeda
+                    if state[i]["ruangan"][j] != state[i]["ruangan"][k]:
+                        fitness_score += 10
+                        print("ruangan berbeda", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1], "ruangan", state[i]["ruangan"][j], "dan", state[i]["ruangan"][k])
+
+                    # cek apakah sesi terpisah
+                    if state[i]["waktu"][j][1] < state[i]["waktu"][k][1]:
+                        if state[i]["waktu"][j][1] + state[i]["durasi"][j] != state[i]["waktu"][k][1]:
+                            fitness_score += 5
+                            print("terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1])
+                    else:
+                        if state[i]["waktu"][k][1] + state[i]["durasi"][k] != state[i]["waktu"][j][1]:
+                            fitness_score += 5
+                            print("terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1])
 
 
 
