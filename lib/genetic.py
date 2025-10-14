@@ -56,7 +56,6 @@ def fitness(state, input_data=None):
     
 
     # Cek Apakah ada mahasiswa yang bentrok
-
     for i in range(len(input_data["mahasiswa"])):
         print("untuk mahasiswa", input_data["mahasiswa"][i]["nim"])
         daftar_mk = input_data["mahasiswa"][i]["daftar_mk"]
@@ -85,7 +84,14 @@ def fitness(state, input_data=None):
                     print("bentrok", input_data["mahasiswa"][i]["nim"], jadwal_mahasiswa[a][0], "dan", jadwal_mahasiswa[b][0], "waktu", jadwal_mahasiswa[a][1])
 
     # cek apakah ada kelas yang overload
-
+    for i in range(len(state)):
+        for j in range(len(state[i]["ruangan"])):
+            for k in range(len(input_data["ruangan"])):
+                if state[i]["ruangan"][j] == input_data["ruangan"][k]["kode"]:
+                    if state[i]["jumlah_mahasiswa"] > input_data["ruangan"][k]["kuota"]:
+                        fitness_score += (state[i]["jumlah_mahasiswa"] - input_data["ruangan"][k]["kuota"])
+                        print("overload", state[i]["kode"], "jumlah mahasiswa", state[i]["jumlah_mahasiswa"], "kuota ruangan", input_data["ruangan"][k]["kuota"], "ruangan", state[i]["ruangan"][j])
+                    
 
 
 
