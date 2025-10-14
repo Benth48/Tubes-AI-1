@@ -1,18 +1,25 @@
+"""
+Nama : Anas Fathurrahman
+NIM  : 13222033
+
+"""
+
+
 # Modul Genetic Algorithm
 import random
 import math
 import pandas as pd
 
-def fitness(state):
+# Fitness function
+def fitness(state, input_data=None):
+    fitness_score = 0 # smaller is the best
 
-    fitness_score = 0 # smaller is best
-
-    # cek apakah ada konflik
+    # cek apakah ada ruangan yang bentrok
     for i in range(len(state)): # untuk setiap kelas acuan
         for j in range(len(state[i]["waktu"])): # untuk setiap waktu kelas acuan
             for k in range (state[i]["durasi"][j]): # untuk setiap durasi kelas acuan
 
-                waktu_acuan = state[i]["waktu"][j]
+                waktu_acuan = state[i]["waktu"][j].copy()
                 waktu_acuan[1] += k
 
                 for l in range(i, len(state)): # untuk setiap kelas pembanding termasuk kelas acuan untuk setiap durasi
@@ -25,11 +32,60 @@ def fitness(state):
 
                     for m in range(itter, len(state[l]["waktu"])): # untuk setiap waktu kelas pembanding
                         for n in range(state[l]["durasi"][m]): # untuk setiap durasi kelas pembanding
-                            waktu_pembanding = state[l]["waktu"][m]
+                            waktu_pembanding = state[l]["waktu"][m].copy()
                             waktu_pembanding[1] += n
                             if (waktu_acuan == waktu_pembanding) and (state[i]["ruangan"][j] == state[l]["ruangan"][m]):
-                                fitness_score += 1
-                                print("Conflict detected between", state[i]["kode"], "and", state[l]["kode"], "at", waktu_acuan, "in room", state[i]["ruangan"][j])
+                                # Hitung fitness untuk masing masing kelas
+                                for o in range(len(input_data["mahasiswa"])):
+                                    daftar_mk = input_data["mahasiswa"][o]["daftar_mk"]
+                                    prioritas = input_data["mahasiswa"][o]["prioritas"]
+                                    if (state[i]["kode"] in daftar_mk) and (state[l]["kode"] in daftar_mk):
+                                        for p in range(len(daftar_mk)):
+                                            if daftar_mk[p] == state[i]["kode"] or daftar_mk[p] == state[l]["kode"]:
+                                                if prioritas[p] == 1:
+                                                    fitness_score += 1.75
+                                                elif prioritas[p] == 2:
+                                                    fitness_score += 1.5
+                                                elif prioritas[p] == 3:
+                                                    fitness_score += 1.25
+                                                else:
+                                                    fitness_score += 1
+
+                                # print konflik
+                                print("bentrok", state[i]["kode"], "dan", state[l]["kode"], "waktu", waktu_acuan, "ruangan", state[i]["ruangan"][j])
+    
+
+    # Cek Apakah ada mahasiswa yang bentrok
+
+    for i in range(len(input_data["mahasiswa"])):
+        print("untuk mahasiswa", input_data["mahasiswa"][i]["nim"])
+        daftar_mk = input_data["mahasiswa"][i]["daftar_mk"]
+        jadwal_mahasiswa = []
+
+        print("daftar mk:", daftar_mk)
+
+        # Membuat jadwal mahasiswa
+        for j in range(len(daftar_mk)):
+            mk = daftar_mk[j]
+            for kelas in state:
+                if kelas["kode"] == mk:
+                    for k in range(len(kelas["waktu"])):
+                        for l in range(kelas["durasi"][k]):
+                            waktu_kelas = kelas["waktu"][k].copy()
+                            waktu_kelas[1] += l
+                            jadwal_mahasiswa.append([kelas["kode"], waktu_kelas])
+        
+        # print("jadwal mahasiswa:", jadwal_mahasiswa)
+
+        # Cek bentrok di jadwal mahasiswa
+        for a in range(len(jadwal_mahasiswa)):
+            for b in range(a + 1, len(jadwal_mahasiswa)):
+                if jadwal_mahasiswa[a][1] == jadwal_mahasiswa[b][1]:
+                    fitness_score += 2
+                    print("bentrok", input_data["mahasiswa"][i]["nim"], jadwal_mahasiswa[a][0], "dan", jadwal_mahasiswa[b][0], "waktu", jadwal_mahasiswa[a][1])
+
+    # cek apakah ada kelas yang overload
+
 
 
 
@@ -63,6 +119,7 @@ def genetic(input_data):
         max_itter = key["sks"]/2
         
         newData["kode"] = key["kode"]
+        newData["jumlah_mahasiswa"] = key["jumlah_mahasiswa"]
         newData["ruangan"] = []
         newData["waktu"] = []
         newData["durasi"] = []
@@ -84,9 +141,9 @@ def genetic(input_data):
         state.append(newData.copy())
         newData.clear()
 
+    print("Initial state:", state)
     # Debugging, tampilkan dalam gambar tabel
-
     df = pd.DataFrame(state)
     print(df)
 
-    print("Fitness awal:", fitness(state))
+    print("Fitness awal:", fitness(state, input_data))
