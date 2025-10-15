@@ -58,7 +58,7 @@ def main():
     3. Simulated Annealing
     """
     if args.algoritma == "genetic":
-        genetic(input_data)
+        genetic(input_data, args.generations, args.population)
     else:
         print("placeholder untuk algoritma lain")
         pass

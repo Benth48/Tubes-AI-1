@@ -52,16 +52,16 @@ def fitness(state, input_data=None):
                                                     fitness_score += 1
 
                                 # print konflik
-                                print("bentrok", state[i]["kode"], "dan", state[l]["kode"], "waktu", waktu_acuan, "ruangan", state[i]["ruangan"][j])
+                                # print("bentrok", state[i]["kode"], "dan", state[l]["kode"], "waktu", waktu_acuan, "ruangan", state[i]["ruangan"][j])
     
 
     # Cek Apakah ada mahasiswa yang bentrok
     for i in range(len(input_data["mahasiswa"])):
-        print("untuk mahasiswa", input_data["mahasiswa"][i]["nim"])
+        # print("untuk mahasiswa", input_data["mahasiswa"][i]["nim"])
         daftar_mk = input_data["mahasiswa"][i]["daftar_mk"]
         jadwal_mahasiswa = []
 
-        print("daftar mk:", daftar_mk)
+        # print("daftar mk:", daftar_mk)
 
         # Membuat jadwal mahasiswa
         for j in range(len(daftar_mk)):
@@ -81,7 +81,7 @@ def fitness(state, input_data=None):
             for b in range(a + 1, len(jadwal_mahasiswa)):
                 if jadwal_mahasiswa[a][1] == jadwal_mahasiswa[b][1]:
                     fitness_score += 2
-                    print("bentrok", input_data["mahasiswa"][i]["nim"], jadwal_mahasiswa[a][0], "dan", jadwal_mahasiswa[b][0], "waktu", jadwal_mahasiswa[a][1])
+                    # print("bentrok", input_data["mahasiswa"][i]["nim"], jadwal_mahasiswa[a][0], "dan", jadwal_mahasiswa[b][0], "waktu", jadwal_mahasiswa[a][1])
 
     # cek apakah ada kelas yang overload
     for i in range(len(state)):
@@ -90,7 +90,7 @@ def fitness(state, input_data=None):
                 if state[i]["ruangan"][j] == input_data["ruangan"][k]["kode"]:
                     if state[i]["jumlah_mahasiswa"] > input_data["ruangan"][k]["kuota"]:
                         fitness_score += (state[i]["jumlah_mahasiswa"] - input_data["ruangan"][k]["kuota"])
-                        print("overload", state[i]["kode"], "jumlah mahasiswa", state[i]["jumlah_mahasiswa"], "kuota ruangan", input_data["ruangan"][k]["kuota"], "ruangan", state[i]["ruangan"][j])
+                        # print("overload", state[i]["kode"], "jumlah mahasiswa", state[i]["jumlah_mahasiswa"], "kuota ruangan", input_data["ruangan"][k]["kuota"], "ruangan", state[i]["ruangan"][j])
                     
     # cek apakah ada kelas yang di satu hari terdapat 2 sesi yang sama namum terpisah dan ruangan berbeda
     for i in range(len(state)):
@@ -101,24 +101,117 @@ def fitness(state, input_data=None):
                     # cek apakah ruangan berbeda
                     if state[i]["ruangan"][j] != state[i]["ruangan"][k]:
                         fitness_score += 10
-                        print("ruangan berbeda", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1], "ruangan", state[i]["ruangan"][j], "dan", state[i]["ruangan"][k])
+                        # print("ruangan berbeda", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1], "ruangan", state[i]["ruangan"][j], "dan", state[i]["ruangan"][k])
 
                     # cek apakah sesi terpisah
                     if state[i]["waktu"][j][1] < state[i]["waktu"][k][1]:
                         if state[i]["waktu"][j][1] + state[i]["durasi"][j] != state[i]["waktu"][k][1]:
                             fitness_score += 5
-                            print("terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1])
+                            # print("terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1])
                     else:
                         if state[i]["waktu"][k][1] + state[i]["durasi"][k] != state[i]["waktu"][j][1]:
                             fitness_score += 5
-                            print("terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1])
-
-
+                            # print("terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1])
 
     return fitness_score
 
 
-def genetic(input_data):
+# Genetic Mutate
+def mutate(state, input_data=None):
+
+    new_state = state.copy()
+    index_target = random.randint(0, len(new_state)-1)
+
+    # menentukan tipe mutasi
+    mutation_type = random.choice(["ruangan", "hari", "jam"])
+
+    if mutation_type == "ruangan":
+        new_state[index_target]["ruangan"] = random.choice(input_data["ruangan"])["kode"]
+    elif mutation_type == "hari":
+        index_waktu = random.randint(0, len(new_state[index_target]["waktu"])-1)
+        hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
+        # hapus hari yg sama, agar ga duplikasi
+        hari.pop(hari.index(new_state[index_target]["waktu"][index_waktu][0]))
+        new_state[index_target]["waktu"][index_waktu][0] = random.choice(hari)
+    elif mutation_type == "jam":
+        index_waktu = random.randint(0, len(new_state[index_target]["waktu"])-1)
+        # pisahkan untuk tipe 2 dan 1 jam
+        if new_state[index_target]["durasi"][index_waktu] == 1:
+            new_state[index_target]["waktu"][index_waktu][1] = random.choice(range(7, 17))
+        else:
+            new_state[index_target]["waktu"][index_waktu][1] = random.choice(range(7, 16))
+
+    return new_state
+
+
+
+
+""" 
+Genetic Swap
+- Melakukan penukaran maksimum 50% populasi
+- melakukan penukaran secara acak
+- Melakukan penukaran pada level kode mata kuliah
+- Melakukan swap pada 20% populasi terbaik
+- Membuat mutasi baru
+- Mengembalikan populasi baru dengan ukuran yang sama
+"""
+
+def swap(states, input_data, population_size):
+    new_states = states.copy()
+    max_swaps = max(1, len(states) // 2)
+    num_swaps = random.randint(0, max_swaps-1)
+    top_20_percent = max(1, population_size // 2)
+
+    # urutkan new_state berdasarkan fitness
+    new_states.sort(key=lambda x: x[1])
+
+    for k in range (top_20_percent):
+        for l in range(k+1, top_20_percent):
+            selected_indexes = []
+            new_state_a = new_states[k].copy()
+            new_state_b = new_states[l].copy()
+
+            for i in range(num_swaps):
+                new_idx = random.randint(0, len(states) - 1)
+                while new_idx in selected_indexes:
+                    new_idx = random.randint(0, len(states) - 1)
+                selected_indexes.append(new_idx)
+
+            for i in range(len(new_state_a[0])):
+                if i in selected_indexes:
+                    temp = new_state_a[0][i]
+                    new_state_a[0][i] = new_state_b[0][i]
+                    new_state_b[0][i] = temp
+
+            new_state_a = [new_state_a[0], fitness(new_state_a[0], input_data)]
+            new_state_b = [new_state_b[0], fitness(new_state_b[0], input_data)]
+
+            # append dengan menghindari dupilikasi
+            if new_state_a not in new_states:
+                new_states.append(new_state_a)
+            if new_state_b not in new_states:
+                new_states.append(new_state_b)
+
+            # mutasi acak
+
+            mutated_new_state_a = mutate(new_state_a[0], input_data)
+            mutated_new_state_b = mutate(new_state_b[0], input_data)
+
+            new_state_a = [mutated_new_state_a, fitness(mutated_new_state_a, input_data)]
+            new_state_b = [mutated_new_state_b, fitness(mutated_new_state_b, input_data)]
+
+            # append dengan menghindari dupilikasi
+            if new_state_a not in new_states:
+                new_states.append(new_state_a)
+            if new_state_b not in new_states:
+                new_states.append(new_state_b)
+
+    new_states.sort(key=lambda x: x[1])
+    new_states = new_states[:population_size]
+
+    return new_states
+
+def genetic(input_data, generations=100, population_size=50):
     print("Genetic Algorithm module")
     # print("Input data:", input_data)
 
@@ -136,40 +229,59 @@ def genetic(input_data):
     """
 
     # Inisialisasi Acak
-    state = []
-    newData = {}
-    hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
+    states = []
 
-    for key in input_data["kelas_mata_kuliah"]:
+    for x in range(generations):
+        state = []
+        newData = {}
+        hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
 
-        max_itter = key["sks"]/2
-        
-        newData["kode"] = key["kode"]
-        newData["jumlah_mahasiswa"] = key["jumlah_mahasiswa"]
-        newData["ruangan"] = []
-        newData["waktu"] = []
-        newData["durasi"] = []
-        newData["dosen"] = []
-        for i in range(1,(math.ceil(max_itter) + 1)):
-            newData["ruangan"].append(random.choice(input_data["ruangan"])["kode"])
-            if i == math.ceil(max_itter):
-                if max_itter % 1 == 0:
+        for key in input_data["kelas_mata_kuliah"]:
+
+            max_itter = key["sks"]/2
+            
+            newData["kode"] = key["kode"]
+            newData["jumlah_mahasiswa"] = key["jumlah_mahasiswa"]
+            newData["ruangan"] = []
+            newData["waktu"] = []
+            newData["durasi"] = []
+            newData["dosen"] = []
+            for i in range(1,(math.ceil(max_itter) + 1)):
+                newData["ruangan"].append(random.choice(input_data["ruangan"])["kode"])
+                if i == math.ceil(max_itter):
+                    if max_itter % 1 == 0:
+                        newData["durasi"].append(2)
+                        newData["waktu"].append([random.choice(hari), ((random.choice(range(0, 5))*2) + 7)+ (random.choice([0,1]))])
+                    else:
+                        newData["durasi"].append(1)
+                        newData["waktu"].append([random.choice(hari), random.choice(range(7, 18))])
+                else:
                     newData["durasi"].append(2)
                     newData["waktu"].append([random.choice(hari), ((random.choice(range(0, 5))*2) + 7)+ (random.choice([0,1]))])
-                else:
-                    newData["durasi"].append(1)
-                    newData["waktu"].append([random.choice(hari), random.choice(range(7, 18))])
-            else:
-                newData["durasi"].append(2)
-                newData["waktu"].append([random.choice(hari), ((random.choice(range(0, 5))*2) + 7)+ (random.choice([0,1]))])
-            # newData["dosen"] = random.choice(input_data["dosen"])["nama"]
+                # newData["dosen"] = random.choice(input_data["dosen"])["nama"]
 
-        state.append(newData.copy())
-        newData.clear()
+            state.append(newData.copy())
+            newData.clear()
 
-    print("Initial state:", state)
+        states.append([state, fitness(state, input_data)])
+
+    print("head state")
     # Debugging, tampilkan dalam gambar tabel
-    df = pd.DataFrame(state)
+    df = pd.DataFrame(states[0][0])
     print(df)
 
-    print("Fitness awal:", fitness(state, input_data))
+    print("Fitness awal:", states[0][1])
+
+    for i in range(generations):
+        print(f"Generation {i+1} fitness: {states[i][1]}")
+    
+    print(states)
+
+    print("Melakukan swap 10x...")
+    for i in range(10):
+        states = swap(states, input_data, population_size)
+        print(f"Swap ke-{i+1}, fitness terbaik: {states[0][1]}")
+
+    print("Swap selesai.")
+    for i in range(len(states)):
+        print(f"Post-swap Generation {i+1} fitness: {states[i][1]}")
