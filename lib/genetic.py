@@ -106,15 +106,28 @@ def fitness(state, input_data=None):
                         fitness_score += 10
                         # print("ruangan berbeda", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1], "ruangan", state[i]["ruangan"][j], "dan", state[i]["ruangan"][k])
 
-                    # cek apakah sesi terpisah
+                    # cek apakah sesi terpisah dan ada jeda
+                    waktu_antara = []
                     if state[i]["waktu"][j][1] < state[i]["waktu"][k][1]:
-                        if state[i]["waktu"][j][1] + state[i]["durasi"][j] != state[i]["waktu"][k][1]:
-                            fitness_score += 5
-                            # print("terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1])
+                        # Cek apakah dua sesi terpisah                            
+                        for l in range(state[i]["waktu"][j][1] + state[i]["durasi"][j], state[i]["waktu"][k][1]):
+                            waktu_antara.append(l)
                     else:
-                        if state[i]["waktu"][k][1] + state[i]["durasi"][k] != state[i]["waktu"][j][1]:
-                            fitness_score += 5
-                            # print("terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1])
+                        for l in range(state[i]["waktu"][k][1] + state[i]["durasi"][k], state[i]["waktu"][j][1]):
+                            waktu_antara.append(l)
+                    
+                    for l in range(len(state[i]["waktu"])):
+                        if l != j and l != k:
+                            for m in range(state[i]["durasi"][l]):
+                                waktu_kelas = copy.deepcopy(state[i]["waktu"][l])
+                                waktu_kelas[1] += m
+                                if waktu_kelas[1] in waktu_antara:
+                                    waktu_antara.remove(waktu_kelas[1])
+                    
+                    if len(waktu_antara) > 0:
+                        fitness_score += 5
+                        # print("sesi terpisah", state[i]["kode"], "hari", state[i]["waktu"][j][0], "sesi", state[i]["waktu"][j][1], "dan", state[i]["waktu"][k][1], "ruangan", state[i]["ruangan"][j], "dan", state[i]["ruangan"][k])
+
 
     return fitness_score
 
@@ -396,7 +409,3 @@ def genetic(input_data, population_size=50, iteration=100):
     plt.ylabel("Fitness")
     plt.title("Fitness History")
     plt.show()
-        
-
-
-    
