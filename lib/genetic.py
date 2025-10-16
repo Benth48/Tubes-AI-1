@@ -11,6 +11,7 @@ import math
 import pandas as pd
 import copy
 import time
+import matplotlib.pyplot as plt
 
 # Fitness function
 def fitness(state, input_data=None):
@@ -291,17 +292,12 @@ def genetic(input_data, population_size=50, iteration=100):
     print("Fitness akhir:", states[0][1])
 
     # Visualisasi fitness history
-
-    try:
-        import matplotlib.pyplot as plt
-
-        plt.plot(fitness_history)
-        plt.xlabel("Iterasi")
-        plt.ylabel("Fitness")
-        plt.title("Fitness History")
-        plt.show()
-    except ImportError:
-        print("Matplotlib tidak terinstal, tidak dapat menampilkan grafik fitness history.")    
+    plt.plot(fitness_history)
+    plt.xlabel("Iterasi")
+    plt.ylabel("Fitness")
+    plt.title("Fitness History")
+    plt.show()
+        
 
 
     
