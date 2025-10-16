@@ -10,6 +10,7 @@ import random
 import math
 import pandas as pd
 import copy
+import time
 
 # Fitness function
 def fitness(state, input_data=None):
@@ -149,20 +150,23 @@ def mutate(state, input_data=None):
 
 
 """ 
-Genetic Swap
+Genetic Swap (Metode Rank)
 - Melakukan penukaran maksimum 50% populasi
 - melakukan penukaran secara acak
 - Melakukan penukaran pada level kode mata kuliah
 - Melakukan swap pada 20% populasi terbaik
 - Membuat mutasi baru
 - Mengembalikan populasi baru dengan ukuran yang sama
+- Mengurutkan populasi berdasarkan fitness
+- Memiliki keunggulan memiliki kecepatan konvergensi yang lebih baik
+- kekurangan berpotensi menghilangkan keragaman populasi dan membuat current state terjebak pada solusi lokal
 """
 
-def swap(states, input_data, population_size):
+def swap_rank(states, input_data, population_size):
     new_states = copy.deepcopy(states)
     max_swaps = max(1, len(states) // 2)
     num_swaps = random.randint(0, max_swaps-1)
-    top_20_percent = max(1, population_size // 2)
+    top_20_percent = max(1, population_size // 10)
 
     # urutkan new_state berdasarkan fitness
     new_states.sort(key=lambda x: x[1])
@@ -215,6 +219,7 @@ def swap(states, input_data, population_size):
 
 def genetic(input_data, population_size=50, iteration=100):
     print("Genetic Algorithm module")
+    time_start = time.time()
     # print("Input data:", input_data)
 
     # Inisiasi State
@@ -267,28 +272,36 @@ def genetic(input_data, population_size=50, iteration=100):
 
         states.append([state, fitness(state, input_data)])
 
-    print("head state")
-    # Debugging, tampilkan dalam gambar tabel
-    df = pd.DataFrame(states[0][0])
-    print(df)
 
-    print("Fitness awal:", states[0][1])
+    print(f"Melakukan swap {iteration}x...")
+    fitness_history = []
+    states.sort(key=lambda x: x[1])
+    fitness_history.append(states[0][1])
 
-    for i in range(population_size):
-        print(f"Generation {i+1} fitness: {states[i][1]}")
-    
-    print(states)
-
-    print("Melakukan swap 10x...")
     for i in range(iteration):
-        states = swap(states, input_data, population_size)
-        print(f"Swap ke-{i+1}, fitness terbaik: {states[0][1]}")
+        states = swap_rank(states, input_data, population_size)
+        fitness_history.append(states[0][1])
 
-    print("Swap selesai.")
-    for i in range(len(states)):
-        print(f"Post-swap Generation {i+1} fitness: {states[i][1]}")
+    time_end = time.time()
+    print(f"Waktu eksekusi: {time_end - time_start} detik")
     
     print("Hasil Akhir:")
     df = pd.DataFrame(states[0][0])
     print(df)
     print("Fitness akhir:", states[0][1])
+
+    # Visualisasi fitness history
+
+    try:
+        import matplotlib.pyplot as plt
+
+        plt.plot(fitness_history)
+        plt.xlabel("Iterasi")
+        plt.ylabel("Fitness")
+        plt.title("Fitness History")
+        plt.show()
+    except ImportError:
+        print("Matplotlib tidak terinstal, tidak dapat menampilkan grafik fitness history.")    
+
+
+    
