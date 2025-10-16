@@ -155,7 +155,7 @@ Genetic Swap (Metode Rank)
 - Melakukan penukaran maksimum 50% populasi
 - melakukan penukaran secara acak
 - Melakukan penukaran pada level kode mata kuliah
-- Melakukan swap pada 20% populasi terbaik
+- Melakukan swap pada 10% populasi terbaik
 - Membuat mutasi baru
 - Mengembalikan populasi baru dengan ukuran yang sama
 - Mengurutkan populasi berdasarkan fitness
@@ -167,13 +167,13 @@ def swap_rank(states, input_data, population_size):
     new_states = copy.deepcopy(states)
     max_swaps = max(1, len(states) // 2)
     num_swaps = random.randint(0, max_swaps-1)
-    top_20_percent = max(1, population_size // 10)
+    top_10_percent = max(1, population_size // 10)
 
     # urutkan new_state berdasarkan fitness
     new_states.sort(key=lambda x: x[1])
 
-    for k in range (top_20_percent):
-        for l in range(k+1, top_20_percent):
+    for k in range (top_10_percent):
+        for l in range(k+1, top_10_percent):
             selected_indexes = []
             new_state_a = copy.deepcopy(new_states[k])
             new_state_b = copy.deepcopy(new_states[l])
@@ -212,6 +212,106 @@ def swap_rank(states, input_data, population_size):
                 new_states.append(new_state_a)
             if new_state_b not in new_states:
                 new_states.append(new_state_b)
+
+    new_states.sort(key=lambda x: x[1])
+    new_states = new_states[:population_size]
+
+    return new_states
+
+"""
+Genetic Swap Metode Roulette Wheel
+- Melakukan penukaran maksimum 50% populasi
+- melakukan penukaran secara acak untuk semua kandidat terpilih
+- Melakukan penukaran pada level kode mata kuliah
+- Kelebihan memiliki keragaman populasi yang lebih daripada metode rank
+- Kekurangan memiliki kecepatan konvergensi yang lebih lambat
+"""
+def swap_roulette(states, input_data, population_size):
+
+    # Menentukan Kandidat Parent
+    max_parent_candidate = max(2, population_size // 2)
+    # print("populasi maksimum parent candidate:", max_parent_candidate)
+
+    # Membuat ruang roulette
+    roullette_wheel = copy.deepcopy(states)
+
+    # print("roullete wheel dibuat...")
+
+    len_roullette_wheel = len(roullette_wheel)
+    total_fitness = 0
+
+    # print("menghitung total fitness...")
+
+    for i in range(len_roullette_wheel):
+        total_fitness += roullette_wheel[i][1]
+    
+    # print("total fitness:", total_fitness)
+    
+    # Semakin kecil fitness semakin besar peluang
+    for i in range(len_roullette_wheel):
+        roullette_wheel[i][1] = total_fitness - roullette_wheel[i][1]
+    
+    # print("menghitung peluang selesai")
+
+    if total_fitness == 0:
+        selected_parents = random.sample(roullette_wheel, max_parent_candidate)
+    else:
+        max_range_roullette = total_fitness * (len_roullette_wheel - 1)
+
+        # memilih kandidat parent
+        selected_parents = []
+        for i in range(max_parent_candidate):
+            selected = False
+            while not selected:
+                # print("max range:", max_range_roullette)
+                pick = random.uniform(0, max_range_roullette)
+                current = 0
+                for j in range(len_roullette_wheel):
+                    current += roullette_wheel[j][1]
+                    if current >= pick:
+                        if roullette_wheel[j] not in selected_parents:
+                            selected_parents.append(states[j])
+                            selected = True
+                        break
+    
+    # print(f"{len(selected_parents)} kandidat parent terpilih...")
+        
+    # Melakukan swap pada parents
+    new_states = copy.deepcopy(states)
+
+    # urutkan new_state berdasarkan fitness
+    for i in range(max_parent_candidate):
+        for j in range(i+1, max_parent_candidate):
+            selected_index = random.randint(0, len(states[i][0])-1)
+            new_state_a = copy.deepcopy(selected_parents[i][0])
+            new_state_b = copy.deepcopy(selected_parents[j][0])
+
+            # tukar
+            temp = new_state_a[selected_index]
+            new_state_a[selected_index] = new_state_b[selected_index]
+            new_state_b[selected_index] = temp
+
+            new_state_a_set = [new_state_a, fitness(new_state_a, input_data)]
+            new_state_b_set = [new_state_b, fitness(new_state_b, input_data)]
+
+            # append dengan menghindari duplikasi
+            if new_state_a_set not in new_states:
+                new_states.append(new_state_a_set)
+            if new_state_b_set not in new_states:
+                new_states.append(new_state_b_set)
+
+            # mutasi acak
+            mutated_new_state_a = mutate(new_state_a, input_data)
+            mutated_new_state_b = mutate(new_state_b, input_data)
+
+            new_mutated_state_a_set = [mutated_new_state_a, fitness(mutated_new_state_a, input_data)]
+            new_mutated_state_b_set = [mutated_new_state_b, fitness(mutated_new_state_b, input_data)]
+
+            # append dengan menghindari duplikasi
+            if new_mutated_state_a_set not in new_states:
+                new_states.append(new_mutated_state_a_set)
+            if new_mutated_state_b_set not in new_states:
+                new_states.append(new_mutated_state_b_set)
 
     new_states.sort(key=lambda x: x[1])
     new_states = new_states[:population_size]
@@ -280,7 +380,9 @@ def genetic(input_data, population_size=50, iteration=100):
     fitness_history.append(states[0][1])
 
     for i in range(iteration):
-        states = swap_rank(states, input_data, population_size)
+        # states = swap_rank(states, input_data, population_size)
+        states = swap_roulette(states, input_data, population_size)
+        print("Iterasi ke-", i+1, "Fitness terbaik:", states[0][1])
         fitness_history.append(states[0][1])
 
     time_end = time.time()
