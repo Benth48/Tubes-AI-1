@@ -332,7 +332,7 @@ def swap_roulette(states, input_data, population_size):
 
     return new_states
 
-def genetic(input_data, population_size=50, iteration=100):
+def genetic(input_data, population_size=50, iteration=100, method="rank"):
     print("Genetic Algorithm module")
     time_start = time.time()
 
@@ -391,9 +391,14 @@ def genetic(input_data, population_size=50, iteration=100):
     fitness_history.append(states[0][1])
 
     for i in range(iteration):
-        states = swap_rank(states, input_data, population_size)
-        # states = swap_roulette(states, input_data, population_size)
-        # print("Iterasi ke-", i+1, "Fitness terbaik:", states[0][1])
+        if method == "rank":
+            states = swap_rank(states, input_data, population_size)
+        elif method == "roulette":
+            states = swap_roulette(states, input_data, population_size)
+        else:
+            print("Nilai method tidak valid, gunakan --help untuk more info, chill")
+            break
+
         fitness_history.append(states[0][1])
 
     time_end = time.time()
