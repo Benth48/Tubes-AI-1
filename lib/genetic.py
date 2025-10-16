@@ -12,6 +12,7 @@ import pandas as pd
 import copy
 import time
 import matplotlib.pyplot as plt
+import os
 
 # Fitness function
 def fitness(state, input_data=None):
@@ -402,6 +403,49 @@ def genetic(input_data, population_size=50, iteration=100):
     df = pd.DataFrame(states[0][0])
     print(df)
     print("Fitness akhir:", states[0][1])
+
+    # menyimpan data dalam excel untuk jadwal per ruangan kuliah
+    # cek apakah ada folder output
+    if not os.path.exists("output"):
+        os.makedirs("output")
+    
+    # buat folder pake timestamp
+    timestamp = int(time.time())
+    output_folder = f"output/jadwal_genetic_{timestamp}"
+    os.makedirs(output_folder)
+
+    # buat template jadwal ruangan dalam dataframe
+    jadwal_ruangan = {}
+    hari_kuliah = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
+    jam_perkuliahan = range(7, 18)
+
+    for ruangan in input_data["ruangan"]:
+        rows = []
+        for jam in jam_perkuliahan:
+            row = {"Waktu": jam}
+            for hari in hari_kuliah:
+                row[hari] = ""
+            rows.append(row)
+        jadwal_ruangan[ruangan["kode"]] = pd.DataFrame(rows, columns=["Waktu", *hari_kuliah])
+
+        # ngemasukin jadwal, asumsi index 0 adalah hasil terbaik
+        for i in range(len(states[0][0])):
+            kelas = states[0][0][i]
+            for j in range(len(kelas["waktu"])):
+                hari = kelas["waktu"][j][0]
+                jam_mulai = kelas["waktu"][j][1]
+                durasi = kelas["durasi"][j]
+                kode_mk = kelas["kode"]
+                if kelas["ruangan"][j] == ruangan["kode"]:
+                    for k in range(durasi):
+                        jam = jam_mulai + k
+                        jadwal_ruangan[ruangan["kode"]].loc[jadwal_ruangan[ruangan["kode"]]["Waktu"] == jam, hari] = kode_mk
+
+        # simpan ke excel
+        output_path = os.path.join(output_folder, f"jadwal_ruangan_{ruangan['kode']}.xlsx")
+        jadwal_ruangan[ruangan["kode"]].to_excel(output_path, index=False)
+        print(f"Jadwal ruangan {ruangan['kode']} disimpan di {output_path}")
+
 
     # Visualisasi fitness history
     plt.plot(fitness_history)
