@@ -451,5 +451,5 @@ def genetic(input_data, population_size=50, iteration=100):
     plt.plot(fitness_history)
     plt.xlabel("Iterasi")
     plt.ylabel("Fitness")
-    plt.title("Fitness History")
+    plt.title("Fitness History (Less is better brok)")
     plt.show()
