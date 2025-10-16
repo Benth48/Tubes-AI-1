@@ -9,6 +9,7 @@ NIM  : 13222033
 import random
 import math
 import pandas as pd
+import copy
 
 # Fitness function
 def fitness(state, input_data=None):
@@ -19,7 +20,7 @@ def fitness(state, input_data=None):
         for j in range(len(state[i]["waktu"])): # untuk setiap waktu kelas acuan
             for k in range (state[i]["durasi"][j]): # untuk setiap durasi kelas acuan
 
-                waktu_acuan = state[i]["waktu"][j].copy()
+                waktu_acuan = copy.deepcopy(state[i]["waktu"][j])
                 waktu_acuan[1] += k
 
                 for l in range(i, len(state)): # untuk setiap kelas pembanding termasuk kelas acuan untuk setiap durasi
@@ -32,7 +33,7 @@ def fitness(state, input_data=None):
 
                     for m in range(itter, len(state[l]["waktu"])): # untuk setiap waktu kelas pembanding
                         for n in range(state[l]["durasi"][m]): # untuk setiap durasi kelas pembanding
-                            waktu_pembanding = state[l]["waktu"][m].copy()
+                            waktu_pembanding = copy.deepcopy(state[l]["waktu"][m])
                             waktu_pembanding[1] += n
                             if (waktu_acuan == waktu_pembanding) and (state[i]["ruangan"][j] == state[l]["ruangan"][m]):
                                 # Hitung fitness untuk masing masing kelas
@@ -70,7 +71,7 @@ def fitness(state, input_data=None):
                 if kelas["kode"] == mk:
                     for k in range(len(kelas["waktu"])):
                         for l in range(kelas["durasi"][k]):
-                            waktu_kelas = kelas["waktu"][k].copy()
+                            waktu_kelas = copy.deepcopy(kelas["waktu"][k])
                             waktu_kelas[1] += l
                             jadwal_mahasiswa.append([kelas["kode"], waktu_kelas])
         
@@ -89,7 +90,7 @@ def fitness(state, input_data=None):
             for k in range(len(input_data["ruangan"])):
                 if state[i]["ruangan"][j] == input_data["ruangan"][k]["kode"]:
                     if state[i]["jumlah_mahasiswa"] > input_data["ruangan"][k]["kuota"]:
-                        fitness_score += (state[i]["jumlah_mahasiswa"] - input_data["ruangan"][k]["kuota"])
+                        fitness_score += (state[i]["jumlah_mahasiswa"] - input_data["ruangan"][k]["kuota"]) * state[i]["durasi"][j]
                         # print("overload", state[i]["kode"], "jumlah mahasiswa", state[i]["jumlah_mahasiswa"], "kuota ruangan", input_data["ruangan"][k]["kuota"], "ruangan", state[i]["ruangan"][j])
                     
     # cek apakah ada kelas yang di satu hari terdapat 2 sesi yang sama namum terpisah dan ruangan berbeda
@@ -119,14 +120,15 @@ def fitness(state, input_data=None):
 # Genetic Mutate
 def mutate(state, input_data=None):
 
-    new_state = state.copy()
+    new_state = copy.deepcopy(state)
     index_target = random.randint(0, len(new_state)-1)
 
     # menentukan tipe mutasi
     mutation_type = random.choice(["ruangan", "hari", "jam"])
 
     if mutation_type == "ruangan":
-        new_state[index_target]["ruangan"] = random.choice(input_data["ruangan"])["kode"]
+        target_ruangan = random.randint(0, len(new_state[index_target]["ruangan"])-1)
+        new_state[index_target]["ruangan"][target_ruangan] = random.choice(input_data["ruangan"])["kode"]
     elif mutation_type == "hari":
         index_waktu = random.randint(0, len(new_state[index_target]["waktu"])-1)
         hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
@@ -157,7 +159,7 @@ Genetic Swap
 """
 
 def swap(states, input_data, population_size):
-    new_states = states.copy()
+    new_states = copy.deepcopy(states)
     max_swaps = max(1, len(states) // 2)
     num_swaps = random.randint(0, max_swaps-1)
     top_20_percent = max(1, population_size // 2)
@@ -168,8 +170,8 @@ def swap(states, input_data, population_size):
     for k in range (top_20_percent):
         for l in range(k+1, top_20_percent):
             selected_indexes = []
-            new_state_a = new_states[k].copy()
-            new_state_b = new_states[l].copy()
+            new_state_a = copy.deepcopy(new_states[k])
+            new_state_b = copy.deepcopy(new_states[l])
 
             for i in range(num_swaps):
                 new_idx = random.randint(0, len(states) - 1)
@@ -211,7 +213,7 @@ def swap(states, input_data, population_size):
 
     return new_states
 
-def genetic(input_data, generations=100, population_size=50):
+def genetic(input_data, population_size=50, iteration=100):
     print("Genetic Algorithm module")
     # print("Input data:", input_data)
 
@@ -231,7 +233,7 @@ def genetic(input_data, generations=100, population_size=50):
     # Inisialisasi Acak
     states = []
 
-    for x in range(generations):
+    for x in range(population_size):
         state = []
         newData = {}
         hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
@@ -260,7 +262,7 @@ def genetic(input_data, generations=100, population_size=50):
                     newData["waktu"].append([random.choice(hari), ((random.choice(range(0, 5))*2) + 7)+ (random.choice([0,1]))])
                 # newData["dosen"] = random.choice(input_data["dosen"])["nama"]
 
-            state.append(newData.copy())
+            state.append(copy.deepcopy(newData))
             newData.clear()
 
         states.append([state, fitness(state, input_data)])
@@ -272,16 +274,21 @@ def genetic(input_data, generations=100, population_size=50):
 
     print("Fitness awal:", states[0][1])
 
-    for i in range(generations):
+    for i in range(population_size):
         print(f"Generation {i+1} fitness: {states[i][1]}")
     
     print(states)
 
     print("Melakukan swap 10x...")
-    for i in range(10):
+    for i in range(iteration):
         states = swap(states, input_data, population_size)
         print(f"Swap ke-{i+1}, fitness terbaik: {states[0][1]}")
 
     print("Swap selesai.")
     for i in range(len(states)):
         print(f"Post-swap Generation {i+1} fitness: {states[i][1]}")
+    
+    print("Hasil Akhir:")
+    df = pd.DataFrame(states[0][0])
+    print(df)
+    print("Fitness akhir:", states[0][1])
