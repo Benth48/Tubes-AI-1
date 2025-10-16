@@ -377,8 +377,8 @@ def genetic(input_data, population_size=50, iteration=100):
     fitness_history.append(states[0][1])
 
     for i in range(iteration):
-        # states = swap_rank(states, input_data, population_size)
-        states = swap_roulette(states, input_data, population_size)
+        states = swap_rank(states, input_data, population_size)
+        # states = swap_roulette(states, input_data, population_size)
         # print("Iterasi ke-", i+1, "Fitness terbaik:", states[0][1])
         fitness_history.append(states[0][1])
 
