@@ -42,13 +42,16 @@ def main():
     parser = argparse.ArgumentParser(description='Modul penjadwalan kuliah - Tugas Besar IF3170 : Artificial Intelligence')
     parser.add_argument('input_file', type=str, help='Path ke file input JSON')
     parser.add_argument('algoritma', type=str, choices=['steepest_ascent', 'genetic', 'sideways_move', 'random_restart'], help='Algoritma yang digunakan')
-
+    
+    # Argumen untuk steepest ascent algorithm
+    parser.add_argument('--silent', type=bool, default=False, help='Untuk menghilangkan semua output print dan plot')
+    
     # Argumen untuk sideways move algorithm
     parser.add_argument('--sideways', type=int, default=50, help='Jumlah maksimum sideways yang dilakukan')
     
     # Argumen untuk random restart algorithm
     parser.add_argument('--restarts', type=int, default=10, help='Jumlah restart yang akan dilakukan (RRHC)')
-
+    
     # Argumen untuk genetic algorithm
     parser.add_argument('--population', type=int, default=50, help='Ukuran populasi, default 50')
     parser.add_argument('--iteration', type=int, default=100, help='Jumlah iterasi, default 100')
@@ -72,7 +75,9 @@ def main():
     # Variabel untuk menampung hasil
     final_solution = None
     cost_history = None
-    
+    cost_restart = None
+    cost_decrease = None
+    durasi = None 
     # Memanggil Algoritma
     if args.algoritma == "genetic":
         # Pastikan fungsi genetic Anda mengembalikan (solusi_akhir, riwayat_cost)
@@ -80,7 +85,7 @@ def main():
     
     elif args.algoritma == 'steepest_ascent':
         # Pastikan fungsi steepest_ascent mengembalikan (solusi, riwayat_cost, total_iterasi)
-        final_solution, cost_history, _, durasi = steepest_ascent(input_data)
+        final_solution, cost_history, _, durasi = steepest_ascent(input_data, silent=args.silent)
     
     elif args.algoritma == 'sideways_move':
         # Pastikan fungsi sideways_move mengembalikan (solusi, riwayat_cost, total_iterasi)
@@ -88,14 +93,16 @@ def main():
     
     elif args.algoritma == 'random_restart':
         # Pastikan fungsi random_restart mengembalikan (solusi_terbaik, cost_terbaik, riwayat_cost_global)
-        final_solution, cost_history, _, durasi = random_restart(input_data, maximum_restart=args.restarts)
+        final_solution, cost_restart, cost_decrease, _, durasi = random_restart(input_data, maximum_restart=args.restarts, silent=args.silent)
 
     # Setelah algoritma berjalan, tampilkan output dan plot jika hasilnya ada
-    if final_solution and cost_history:
-        display_schedule(final_solution, input_data)
+    if durasi :
         print('durasi dari algortima :', durasi, 'detik')
+    if final_solution and cost_history :
         plot_cost_history(cost_history, args.algoritma.replace('_', ' ').title())
-        
+    elif cost_decrease and cost_restart :
+        plot_cost_history(cost_restart, args.algoritma.replace('_', ' ').title())
+        plot_cost_history(cost_decrease, args.algoritma.replace('_', ' ').title())
     else:
         print("Eksekusi algoritma tidak menghasilkan solusi.")
 

@@ -4,7 +4,7 @@ import random
 from .utils import initial_state, objective_function, display_schedule
 import time
 
-def steepest_ascent(input_data) :    
+def steepest_ascent(input_data, silent) :    
     waktu_mulai = time.perf_counter()
     solusi_awal = initial_state(input_data)
     solusi=copy.copy(solusi_awal)
@@ -41,7 +41,14 @@ def steepest_ascent(input_data) :
             break
     waktu_selesai = time.perf_counter()
     durasi = waktu_selesai-waktu_mulai
-    display_schedule(solusi_awal,input_data)
+    if not silent :
+        print('solusi awal : ')
+        display_schedule(solusi_awal,input_data)
+        print('cost awal :', cost_function[0])
+        print('solusi akhir :')
+        display_schedule(solusi, input_data)
+        print('cost akhir :', cost_function[-1])
+        
     return solusi,cost_function,iter, durasi
 
         

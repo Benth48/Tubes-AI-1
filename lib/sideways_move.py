@@ -46,7 +46,12 @@ def sideways_move(input_data, maximum_sideways) :
             break
     waktu_selesai = time.perf_counter()
     durasi = waktu_selesai-waktu_mulai
+    print('solusi awal : ')
     display_schedule(solusi_awal,input_data)
+    print('cost awal :', cost_function[0] )
+    print('solusi akhir :')
+    display_schedule(solusi, input_data)
+    print('cost akhir :', cost_function[-1])
     return solusi,cost_function,iter, durasi
 
         
