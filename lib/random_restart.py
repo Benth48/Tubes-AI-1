@@ -12,19 +12,23 @@ def random_restart(input_data, maximum_restart, silent) :
     cost_restart = []
     cost_decrease = []
     for i in range (maximum_restart) :
-        print(f'restart ke-{i+1}/{maximum_restart}') 
+        if not silent :
+            print(f'restart ke-{i+1}/{maximum_restart}') 
         solusi_lokal, cost_list_lokal, iter_lokal, _ = steepest_ascent(input_data, silent)
         cost_lokal = cost_list_lokal[-1]
         cost_restart.append(cost_lokal)
-        print(f"Selesai pada iterasi ke-{iter_lokal}. Cost optimum lokal: {cost_lokal}")
+        if not silent :
+            print(f"Selesai pada iterasi ke-{iter_lokal}. Cost optimum lokal: {cost_lokal}")
         if cost_lokal < cost_global:
             solusi_global = solusi_lokal
             iter_global = iter_lokal
             cost_global = cost_lokal
             cost_decrease.append(cost_global)
-            print(f"terdapat solusi yang memiliki cost lebih kecil yaitu {cost_global} dengan iterasi {iter_global}")
+            if not silent :
+                print(f"terdapat solusi yang memiliki cost lebih kecil yaitu {cost_global} dengan iterasi {iter_global}")
             if cost_global == 0:
-                print("Telah didapatkan solusi optimum global")
+                if not silent :
+                    print("Telah didapatkan solusi optimum global")
                 break
             
     waktu_selesai = time.perf_counter()
