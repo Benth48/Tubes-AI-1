@@ -80,20 +80,22 @@ def main():
     
     elif args.algoritma == 'steepest_ascent':
         # Pastikan fungsi steepest_ascent mengembalikan (solusi, riwayat_cost, total_iterasi)
-        final_solution, cost_history, _ = steepest_ascent(input_data)
+        final_solution, cost_history, _, durasi = steepest_ascent(input_data)
     
     elif args.algoritma == 'sideways_move':
         # Pastikan fungsi sideways_move mengembalikan (solusi, riwayat_cost, total_iterasi)
-        final_solution, cost_history, _ = sideways_move(input_data, maximum_sideways=args.sideways)
+        final_solution, cost_history, _, durasi = sideways_move(input_data, maximum_sideways=args.sideways)
     
     elif args.algoritma == 'random_restart':
         # Pastikan fungsi random_restart mengembalikan (solusi_terbaik, cost_terbaik, riwayat_cost_global)
-        final_solution, cost_history, _ = random_restart(input_data, maximum_restart=args.restarts)
+        final_solution, cost_history, _, durasi = random_restart(input_data, maximum_restart=args.restarts)
 
     # Setelah algoritma berjalan, tampilkan output dan plot jika hasilnya ada
     if final_solution and cost_history:
         display_schedule(final_solution, input_data)
+        print('durasi dari algortima :', durasi, 'detik')
         plot_cost_history(cost_history, args.algoritma.replace('_', ' ').title())
+        
     else:
         print("Eksekusi algoritma tidak menghasilkan solusi.")
 

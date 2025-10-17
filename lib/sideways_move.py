@@ -2,20 +2,18 @@
 import copy
 import random
 from .utils import initial_state, objective_function, display_schedule
-
+import time
 
 def sideways_move(input_data, maximum_sideways) :    
-    print('sideways move module')
-    solusi = initial_state(input_data)
-    print('Jadwal Inisiasi')
-    display_schedule(solusi,input_data)
+    waktu_mulai = time.perf_counter()
+    solusi_awal = initial_state(input_data)
+    solusi=copy.copy(solusi_awal)
     cost_function=[objective_function(input_data,solusi)]
     ruangan = [i['kode'] for i in input_data['ruangan']] 
     hari = ['senin', 'selasa', 'rabu', 'kamis', 'jumat']
     jam = list(range(7,18))
     sideways_change=0
     iter=0
-    print(f"Memulai Sideways Move Hill Climbing dengan {maximum_sideways} kali perpindahan sideways.")
     while True :
         count=False
         for jwl in list(solusi.keys()) :
@@ -46,8 +44,10 @@ def sideways_move(input_data, maximum_sideways) :
         iter +=1           
         if not count or cost_function[-1]==0 or sideways_change==maximum_sideways:
             break
-
-    return solusi,cost_function,iter
+    waktu_selesai = time.perf_counter()
+    durasi = waktu_selesai-waktu_mulai
+    display_schedule(solusi_awal,input_data)
+    return solusi,cost_function,iter, durasi
 
         
     
