@@ -93,7 +93,7 @@ def main():
     
     elif args.algoritma == 'random_restart':
         # Pastikan fungsi random_restart mengembalikan (solusi_terbaik, cost_terbaik, riwayat_cost_global)
-        final_solution, cost_history, _ = random_restart(input_data, max_restarts=args.restarts)
+        final_solution, cost_history, _, durasi = random_restart(input_data, maximum_restart=args.restarts)
     
     elif args.algoritma == "simulated_annealing":
         final_solution, cost_history = simulated_annealing(input_data)
