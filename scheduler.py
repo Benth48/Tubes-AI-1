@@ -47,7 +47,7 @@ def main():
     parser.add_argument('algoritma', type=str, choices=['steepest_ascent', 'genetic', 'sideways_move', 'random_restart', 'stochastic', 'simulated_annealing'], help='Algoritma yang digunakan')
     
     # Argumen untuk steepest ascent algorithm
-    parser.add_argument('--silent', type=bool, default=False, help='Untuk menghilangkan semua output print dan plot')
+    parser.add_argument( '--silent', action='store_true', help='Jalankan dalam mode senyap (tanpa print/plot)')
     
     # Argumen untuk sideways move algorithm
     parser.add_argument('--sideways', type=int, default=50, help='Jumlah maksimum sideways yang dilakukan')
