@@ -334,7 +334,7 @@ def swap_roulette(states, input_data, population_size):
     return new_states
 
 def genetic(input_data, population_size=50, iteration=100, method="rank"):
-    print("Genetic Algorithm module")
+    print("\n=== Genetic Algorithm Module ===\n")
     time_start = time.time()
 
     """
@@ -404,22 +404,25 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
         fitness_history.append(states[0][1])
 
     time_end = time.time()
+
+    print("\n=== Genetic Algorithm Summary ===\n")
     print(f"Waktu eksekusi: {time_end - time_start} detik")
 
     # print initial population
     initial_state.sort(key=lambda x: x[1])
-    print("Initial Population:")
+    print("\n=== Initial Population ===\n")
     df = pd.DataFrame(initial_state[0][0])
     print(df)
-    print("Initial Fitness:", initial_state[0][1])
+    print("\nInitial Fitness:", initial_state[0][1], "\n")
 
-    print("Hasil Akhir:")
+    print("=== Hasil Akhir ===\n")
     df = pd.DataFrame(states[0][0])
     print(df)
-    print("Fitness akhir:", states[0][1])
+    print("\nFitness akhir:", states[0][1], "\n")
 
     # menyimpan data dalam excel untuk jadwal per ruangan kuliah
     # cek apakah ada folder output
+    print("Menyimpan jadwal ke dalam folder output (cek timestamp terbaru)\n")
     if not os.path.exists("output"):
         os.makedirs("output")
     
