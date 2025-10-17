@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
 JAM = list(range(7, 18))
 
+
 def buat_initial_state(kelas_mk, ruangan):
     """Membuat jadwal awal secara acak (initial state)."""
     jadwal = {}
@@ -85,113 +86,19 @@ def dapatkan_neighbor(jadwal, ruangan):
             neighbor[slot_kosong] = neighbor.pop(key_terisi)
     return neighbor
 
-def tampilkan_jadwal_dalam_tabel(jadwal, data_mk):
-    if not jadwal:
-        print("Jadwal kosong.")
-        return
-
-    # --- Bagian 1: Pemrosesan Data (Sama seperti sebelumnya) ---
-    jadwal_per_mk = {}
-    for (hari, jam, ruang), kode_mk in jadwal.items():
-        if kode_mk not in jadwal_per_mk:
-            jadwal_per_mk[kode_mk] = []
-        jadwal_per_mk[kode_mk].append({'hari': hari, 'jam': jam, 'ruang': ruang})
-
-    tabel_data = []
-    for kode_mk, slots in jadwal_per_mk.items():
-        per_hari_ruang = {}
-        for slot in slots:
-            key = (slot['hari'], slot['ruang'])
-            if key not in per_hari_ruang:
-                per_hari_ruang[key] = []
-            per_hari_ruang[key].append(slot['jam'])
-
-        for (hari, ruang), list_jam in per_hari_ruang.items():
-            list_jam.sort()
-            if not list_jam: continue
-
-            jam_mulai = list_jam[0]
-            durasi = 1
-            for i in range(1, len(list_jam)):
-                if list_jam[i] == list_jam[i-1] + 1:
-                    durasi += 1
-                else:
-                    tabel_data.append({
-                        "kode_mk": kode_mk, "mahasiswa": data_mk[kode_mk]['jumlah_mahasiswa'],
-                        "ruangan": ruang, "waktu": f"{hari}, Jam {jam_mulai}:00", "durasi": f"{durasi} jam"
-                    })
-                    jam_mulai = list_jam[i]
-                    durasi = 1
-            tabel_data.append({
-                "kode_mk": kode_mk, "mahasiswa": data_mk[kode_mk]['jumlah_mahasiswa'],
-                "ruangan": ruang, "waktu": f"{hari}, Jam {jam_mulai}:00", "durasi": f"{durasi} jam"
-            })
-    
-    # --- Bagian 2: Logika Penampilan Tabel (Telah Dimodifikasi) ---
-    tabel_data.sort(key=lambda x: (x['kode_mk'], x['waktu']))
-
-    lebar_mk = max(len("Kode Mata Kuliah"), max(len(row['kode_mk']) for row in tabel_data))
-    lebar_mhs = max(len("Jml Mahasiswa"), max(len(str(row['mahasiswa'])) for row in tabel_data))
-    lebar_ruang = max(len("Ruangan"), max(len(row['ruangan']) for row in tabel_data))
-    lebar_waktu = max(len("Waktu"), max(len(row['waktu']) for row in tabel_data))
-    lebar_durasi = max(len("Durasi"), max(len(row['durasi']) for row in tabel_data))
-
-    header = (f"| {'Kode Mata Kuliah'.ljust(lebar_mk)} "
-              f"| {'Jml Mahasiswa'.ljust(lebar_mhs)} "
-              f"| {'Ruangan'.ljust(lebar_ruang)} "
-              f"| {'Waktu'.ljust(lebar_waktu)} "
-              f"| {'Durasi'.ljust(lebar_durasi)} |")
-    pemisah = "-" * len(header)
-    
-    print(pemisah)
-    print(header)
-    print(pemisah)
-
-    mk_tercetak = set()
-    for row in tabel_data:
-        kode_mk_str = row['kode_mk']
-        mahasiswa_str = str(row['mahasiswa'])
-        
-        if row['kode_mk'] not in mk_tercetak:
-            # Jika MK belum dicetak, cetak baris lengkap
-            baris_data = (f"| {kode_mk_str.ljust(lebar_mk)} "
-                          f"| {mahasiswa_str.ljust(lebar_mhs)} "
-                          f"| {row['ruangan'].ljust(lebar_ruang)} "
-                          f"| {row['waktu'].ljust(lebar_waktu)} "
-                          f"| {row['durasi'].ljust(lebar_durasi)} |")
-            mk_tercetak.add(row['kode_mk'])
-        else:
-            # Jika MK sudah dicetak, kosongkan kolom MK dan Jml Mahasiswa
-            baris_data = (f"| {''.ljust(lebar_mk)} "
-                          f"| {''.ljust(lebar_mhs)} "
-                          f"| {row['ruangan'].ljust(lebar_ruang)} "
-                          f"| {row['waktu'].ljust(lebar_waktu)} "
-                          f"| {row['durasi'].ljust(lebar_durasi)} |")
-        print(baris_data)
-        # Tambahkan pemisah antar grup mata kuliah
-        if tabel_data.index(row) < len(tabel_data) - 1 and tabel_data[tabel_data.index(row) + 1]['kode_mk'] != row['kode_mk']:
-             print(pemisah)
-
-    # Cetak pemisah di baris paling akhir
-    if tabel_data:
-        print(pemisah)
-
 def stochastic_hill_climbing(input_data, max_iterations=5000):
     """Menjalankan algoritma Stochastic Hill Climbing."""
     list_objective = []
-
-    waktu_mulai = time.perf_counter()
-    
+        
     kelas_mk_dict = {kelas_mk["kode"] : {"jumlah_mahasiswa" : kelas_mk["jumlah_mahasiswa"], "sks" : kelas_mk["sks"]} for kelas_mk in input_data["kelas_mata_kuliah"]}
     ruangan_dict = {ruangan["kode"] : {"kuota" : ruangan["kuota"]} for ruangan in input_data["ruangan"]}
     mahasiswa_dict = {mahasiswa["nim"] : {"daftar_mk" : mahasiswa["daftar_mk"], "prioritas" : mahasiswa["prioritas"]} for mahasiswa in input_data["mahasiswa"]}
 
-    solusi_sekarang = buat_initial_state(kelas_mk_dict, ruangan_dict)
-    cost_sekarang = hitung_cost(solusi_sekarang, kelas_mk_dict, ruangan_dict, mahasiswa_dict)
+    waktu_mulai = time.perf_counter()
 
-    print(f"State Awal :")
-    tampilkan_jadwal_dalam_tabel(solusi_sekarang, kelas_mk_dict)
-    print(f"Nilai objective function awal: {cost_sekarang}")
+    solusi_awal = buat_initial_state(kelas_mk_dict, ruangan_dict)
+    solusi_sekarang = solusi_awal.copy()
+    cost_sekarang = hitung_cost(solusi_sekarang, kelas_mk_dict, ruangan_dict, mahasiswa_dict)
     
     for i in range(max_iterations):
         neighbor = dapatkan_neighbor(solusi_sekarang, ruangan_dict)
@@ -200,14 +107,21 @@ def stochastic_hill_climbing(input_data, max_iterations=5000):
         if cost_neighbor < cost_sekarang:
             solusi_sekarang = neighbor
             cost_sekarang = cost_neighbor
+
+            if cost_sekarang == 0:
+                break
         
         list_objective.append(cost_sekarang)
     
     waktu_selesai = time.perf_counter()
     durasi = waktu_selesai - waktu_mulai
 
+    print(f"State Awal :")
+    cost_awal = hitung_cost(solusi_awal, kelas_mk_dict, ruangan_dict, mahasiswa_dict)
+    print(f"Nilai objective function awal: {cost_awal}")
+
+    print(f"Banyak iterasi hingga proses pencarian berhenti : {i}")
+    print(f"Nilai objective function akhir : {cost_sekarang}")
     print(f"Durai Proses Pencarian : {durasi:.4f} detik")
-    
-    tampilkan_jadwal_dalam_tabel(solusi_sekarang, kelas_mk_dict)
             
     return solusi_sekarang, list_objective
