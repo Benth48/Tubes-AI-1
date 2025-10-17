@@ -1,14 +1,14 @@
 # Tubes-AI-1/lib/steepest_ascent.py
 import copy
 import random
-from .utils import initial_state, objective_function
+from .utils import initial_state, objective_function, display_schedule
 
 
 def steepest_ascent(input_data) :    
     print('steepest ascent module')
-    print("Input data:", input_data)
     solusi = initial_state(input_data)
-    print(solusi)
+    print('Jadwal Inisiasi')
+    display_schedule(solusi,input_data)
     cost_function=[objective_function(input_data,solusi)]
     ruangan = [i['kode'] for i in input_data['ruangan']] 
     hari = ['senin', 'selasa', 'rabu', 'kamis', 'jumat']
@@ -41,7 +41,6 @@ def steepest_ascent(input_data) :
         iter +=1           
         if not count or cost_function[-1]==0:
             break
-    print(solusi,iter, cost_function)
 
     return solusi,cost_function,iter
 

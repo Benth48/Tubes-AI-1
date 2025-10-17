@@ -1,14 +1,14 @@
 # Tubes-AI-1/lib/sideways_move.py
 import copy
 import random
-from .utils import initial_state, objective_function
+from .utils import initial_state, objective_function, display_schedule
 
 
 def sideways_move(input_data, maximum_sideways) :    
     print('sideways move module')
-    print("Input data:", input_data)
     solusi = initial_state(input_data)
-    print(solusi)
+    print('Jadwal Inisiasi')
+    display_schedule(solusi,input_data)
     cost_function=[objective_function(input_data,solusi)]
     ruangan = [i['kode'] for i in input_data['ruangan']] 
     hari = ['senin', 'selasa', 'rabu', 'kamis', 'jumat']
@@ -35,6 +35,8 @@ def sideways_move(input_data, maximum_sideways) :
             if cost_function_new<=cost_function[-1] :
                 if cost_function_new==cost_function[-1] :
                     sideways_change+=1
+                else :
+                    sideways_change=0
                 cost_function.append(cost_function_new)
                 solusi=copy.deepcopy(neighbor)
                 count=True
@@ -44,7 +46,6 @@ def sideways_move(input_data, maximum_sideways) :
         iter +=1           
         if not count or cost_function[-1]==0 or sideways_change==maximum_sideways:
             break
-    print(solusi,iter, cost_function)
 
     return solusi,cost_function,iter
 
