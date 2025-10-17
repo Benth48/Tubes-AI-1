@@ -39,8 +39,9 @@ def main():
     # Perlu follow up update algotritma lain
 
     # Argumen untuk genetic algorithm
-    parser.add_argument('--generations', type=int, default=100, help='Jumlah generasi')
-    parser.add_argument('--population', type=int, default=50, help='Ukuran populasi')
+    parser.add_argument('--population', type=int, default=50, help='Ukuran populasi, default 50')
+    parser.add_argument('--iteration', type=int, default=100, help='Jumlah iterasi, default 100')
+    parser.add_argument('--method', type=str, default='rank', choices=['rank', 'roulette'], help='Metode seleksi, default rank')
 
 
     args = parser.parse_args()
@@ -58,7 +59,7 @@ def main():
     3. Simulated Annealing
     """
     if args.algoritma == "genetic":
-        genetic(input_data)
+        genetic(input_data, args.population, args.iteration, args.method)
     else:
         print("placeholder untuk algoritma lain")
         pass
