@@ -1,13 +1,13 @@
 import random
 import time
 import matplotlib.pyplot as plt
+import pandas as pd
+import os
 
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
 JAM = list(range(7, 18))
 
-
 def buat_initial_state(kelas_mk, ruangan):
-    """Membuat jadwal awal secara acak (initial state)."""
     jadwal = {}
     list_ruangan = list(ruangan.keys())
     
@@ -30,7 +30,6 @@ def buat_initial_state(kelas_mk, ruangan):
     return jadwal
 
 def hitung_cost(jadwal, kelas_mk, ruangan, mahasiswa):
-    """Menghitung total biaya (penalti) dari sebuah jadwal."""
     total_cost = 0
     
     # Aturan 1: Bentrok jadwal mahasiswa
@@ -61,7 +60,6 @@ def hitung_cost(jadwal, kelas_mk, ruangan, mahasiswa):
     return total_cost
 
 def dapatkan_neighbor(jadwal, ruangan):
-    """Menghasilkan jadwal baru dengan melakukan satu perubahan acak."""
     neighbor = jadwal.copy()
     langkah = random.choice(["tukar", "pindah"])
     keys = list(neighbor.keys())
@@ -86,8 +84,93 @@ def dapatkan_neighbor(jadwal, ruangan):
             neighbor[slot_kosong] = neighbor.pop(key_terisi)
     return neighbor
 
+def format_jadwal(jadwal, data_mk):
+    if not jadwal:
+        return []
+
+    jadwal_per_mk = {}
+    for (hari, jam, ruang), kode_mk in jadwal.items():
+        if kode_mk not in jadwal_per_mk:
+            jadwal_per_mk[kode_mk] = []
+        jadwal_per_mk[kode_mk].append({'hari': hari, 'jam': jam, 'ruang': ruang})
+
+    tabel_data = []
+    for kode_mk, slots in jadwal_per_mk.items():
+        per_hari_ruang = {}
+        for slot in slots:
+            key = (slot['hari'], slot['ruang'])
+            if key not in per_hari_ruang:
+                per_hari_ruang[key] = []
+            per_hari_ruang[key].append(slot['jam'])
+
+        for (hari, ruang), list_jam in per_hari_ruang.items():
+            list_jam.sort()
+            if not list_jam: continue
+
+            jam_mulai = list_jam[0]
+            durasi = 1
+            for i in range(1, len(list_jam)):
+                if list_jam[i] == list_jam[i-1] + 1:
+                    durasi += 1
+                else:
+                    tabel_data.append({
+                        "Kode Mata Kuliah": kode_mk, "Jumlah Mahasiswa": data_mk[kode_mk]['jumlah_mahasiswa'],
+                        "Ruangan": ruang, "Waktu": f"{hari}, Jam {jam_mulai}:00", "Durasi (jam)": durasi
+                    })
+                    jam_mulai = list_jam[i]
+                    durasi = 1
+            tabel_data.append({
+                "Kode Mata Kuliah": kode_mk, "Jumlah Mahasiswa": data_mk[kode_mk]['jumlah_mahasiswa'],
+                "Ruangan": ruang, "Waktu": f"{hari}, Jam {jam_mulai}:00", "Durasi (jam)": durasi
+            })
+    
+    tabel_data.sort(key=lambda x: (x['Kode Mata Kuliah'], x['Waktu']))
+
+    tabel_data = pd.DataFrame(tabel_data)
+    grouped_tabel_data = tabel_data.groupby('Kode Mata Kuliah').agg({
+    'Jumlah Mahasiswa': 'first' ,
+    'Ruangan': lambda x: ', '.join(x.astype(str)), 
+    'Durasi (jam)': lambda x: ', '.join(x.astype(str))
+    })
+    return grouped_tabel_data
+
+def simpan_jadwal_per_ruangan_excel(jadwal, list_hari, list_jam):
+    if not jadwal:
+        print("Jadwal kosong, tidak ada file yang dibuat.")
+        return
+
+    data_list = []
+    for (hari, jam, ruang), mk in jadwal.items():
+        data_list.append({"Hari": hari, "Jam": jam, "Ruangan": ruang, "MK": mk})
+    
+    df_flat = pd.DataFrame(data_list)
+    
+    ruangan_unik = df_flat['Ruangan'].unique()
+    
+    if not os.path.exists("output"):
+        os.makedirs("output")
+    
+    output_folder = f"output/jadwal_stochastic_{int(time.time())}"
+    os.makedirs(output_folder)
+
+    for ruang in ruangan_unik:
+        df_ruang = df_flat[df_flat['Ruangan'] == ruang]
+        
+        jadwal_pivoted = df_ruang.pivot_table(
+            index='Jam', 
+            columns='Hari', 
+            values='MK', 
+            aggfunc='first'
+        )
+        
+        jadwal_pivoted = jadwal_pivoted.reindex(index=list_jam, columns=list_hari)
+        
+        jadwal_pivoted.fillna('', inplace=True)
+
+        output_path = os.path.join(output_folder, f"jadwal_ruangan_{ruang}.xlsx")
+        jadwal_pivoted.to_excel(output_path)
+
 def stochastic_hill_climbing(input_data, max_iterations=5000):
-    """Menjalankan algoritma Stochastic Hill Climbing."""
     list_objective = []
         
     kelas_mk_dict = {kelas_mk["kode"] : {"jumlah_mahasiswa" : kelas_mk["jumlah_mahasiswa"], "sks" : kelas_mk["sks"]} for kelas_mk in input_data["kelas_mata_kuliah"]}
@@ -117,11 +200,19 @@ def stochastic_hill_climbing(input_data, max_iterations=5000):
     durasi = waktu_selesai - waktu_mulai
 
     print(f"State Awal :")
+    print(format_jadwal(solusi_awal, kelas_mk_dict))
+    print()
+    
+    print(f"State Akhir :")
+    print(format_jadwal(solusi_sekarang, kelas_mk_dict))
+    print()
+
     cost_awal = hitung_cost(solusi_awal, kelas_mk_dict, ruangan_dict, mahasiswa_dict)
     print(f"Nilai objective function awal: {cost_awal}")
-
-    print(f"Banyak iterasi hingga proses pencarian berhenti : {i}")
     print(f"Nilai objective function akhir : {cost_sekarang}")
+    print(f"Banyak iterasi hingga proses pencarian berhenti : {i}")
     print(f"Durai Proses Pencarian : {durasi:.4f} detik")
+
+    simpan_jadwal_per_ruangan_excel(solusi_sekarang, HARI, JAM)
             
     return solusi_sekarang, list_objective
