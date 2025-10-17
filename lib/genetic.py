@@ -12,6 +12,7 @@ import pandas as pd
 import copy
 import time
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 import os
 
 # Fitness function
@@ -384,11 +385,7 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
 
         states.append([state, fitness(state, input_data)])
 
-    # print initial population
-    print("Initial Population:")
-    df = pd.DataFrame(states[0][0])
-    print(df)
-    print("Initial Fitness:", states[0][1])
+    initial_state = copy.deepcopy(states)
 
     print(f"Melakukan swap {iteration}x...")
     fitness_history = []
@@ -408,7 +405,14 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
 
     time_end = time.time()
     print(f"Waktu eksekusi: {time_end - time_start} detik")
-    
+
+    # print initial population
+    initial_state.sort(key=lambda x: x[1])
+    print("Initial Population:")
+    df = pd.DataFrame(initial_state[0][0])
+    print(df)
+    print("Initial Fitness:", initial_state[0][1])
+
     print("Hasil Akhir:")
     df = pd.DataFrame(states[0][0])
     print(df)
@@ -458,8 +462,10 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
 
 
     # Visualisasi fitness history
-    plt.plot(fitness_history)
+    plt.plot(fitness_history, marker='o')
     plt.xlabel("Iterasi")
     plt.ylabel("Fitness")
     plt.title("Fitness History (Less is better brok)")
+    plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
+    plt.gca().yaxis.set_major_locator(MaxNLocator(integer=True))
     plt.show()
