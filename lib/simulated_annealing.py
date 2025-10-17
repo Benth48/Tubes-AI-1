@@ -275,12 +275,4 @@ def simulated_annealing(input_data):
     plt.ylim(0, 1)
     plt.show()
 
-    plt.figure(figsize=(12, 6))
-    plt.plot(list_iterasi, list_objective)
-    plt.title('Objective Function vs. Iterasi', fontsize=16)
-    plt.xlabel('Iterasi', fontsize=12)
-    plt.ylabel('Objective Function', fontsize=12)
-    plt.grid(True)
-    plt.show()
-
-    return solusi_terbaik, cost_terbaik, list_objective, list_probabilitas, stuck_frequency_counter
+    return solusi_terbaik, list_objective

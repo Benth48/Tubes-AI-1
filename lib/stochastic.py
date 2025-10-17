@@ -209,15 +209,5 @@ def stochastic_hill_climbing(input_data, max_iterations=5000):
     print(f"Durai Proses Pencarian : {durasi:.4f} detik")
     
     tampilkan_jadwal_dalam_tabel(solusi_sekarang, kelas_mk_dict)
-    
-    list_iterasi = [i for i in range(len(list_objective))]
-
-    plt.figure(figsize=(12, 6))
-    plt.plot(list_iterasi, list_objective)
-    plt.title('Objective Function vs. Iterasi', fontsize=16)
-    plt.xlabel('Iterasi', fontsize=12)
-    plt.ylabel('Objective Function', fontsize=12)
-    plt.grid(True)
-    plt.show()
             
-    return solusi_sekarang, cost_sekarang
+    return solusi_sekarang, list_objective

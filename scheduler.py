@@ -25,6 +25,8 @@ from lib.genetic import genetic
 from lib.steepest_ascent import steepest_ascent
 from lib.sideways_move import sideways_move
 from lib.random_restart import random_restart
+from lib.simulated_annealing import simulated_annealing
+from lib.stochastic import stochastic_hill_climbing
 from lib.utils import *
 
 import matplotlib.pyplot as plt
@@ -91,13 +93,16 @@ def main():
     # Parsing Argumen
     parser = argparse.ArgumentParser(description='Modul penjadwalan kuliah - Tugas Besar IF3170 : Artificial Intelligence')
     parser.add_argument('input_file', type=str, help='Path ke file input JSON')
-    parser.add_argument('algoritma', type=str, choices=['steepest_ascent', 'genetic', 'sideways_move', 'random_restart'], help='Algoritma yang digunakan')
+    parser.add_argument('algoritma', type=str, choices=['steepest_ascent', 'genetic', 'sideways_move', 'random_restart', 'stochastic', 'simulated_annealing'], help='Algoritma yang digunakan')
 
     # Argumen untuk sideways move algorithm
     parser.add_argument('--sideways', type=int, default=50, help='Jumlah maksimum sideways yang dilakukan')
     
     # Argumen untuk random restart algorithm
     parser.add_argument('--restarts', type=int, default=10, help='Jumlah restart yang akan dilakukan (RRHC)')
+
+    # Argumen untuk stochastic hill climbing
+    parser.add_argument('--max_iter', type=int, default=5000, help='Iterasi maksimal')
 
     # Argumen untuk genetic algorithm
     parser.add_argument('--population', type=int, default=50, help='Ukuran populasi, default 50')
@@ -139,6 +144,12 @@ def main():
     elif args.algoritma == 'random_restart':
         # Pastikan fungsi random_restart mengembalikan (solusi_terbaik, cost_terbaik, riwayat_cost_global)
         final_solution, cost_history, _ = random_restart(input_data, max_restarts=args.restarts)
+    
+    elif args.algoritma == "simulated_annealing":
+        final_solution, cost_history = simulated_annealing(input_data)
+
+    elif args.algoritma == "stochastic":
+        final_solution, cost_history = stochastic_hill_climbing(input_data, max_iterations=args.max_iter)
 
     # Setelah algoritma berjalan, tampilkan output dan plot jika hasilnya ada
     if final_solution and cost_history:
