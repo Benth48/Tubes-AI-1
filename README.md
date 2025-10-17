@@ -13,7 +13,7 @@ python3 scheduler.py <file_input_path.json> stochastic --max_iter <int>
 1. **file_input_path.json**  
     Merupakan lokasi input file berupa JSON file dengan format sesuai spesifikasi.
 
-2. **max_ter**  
+2. **max_iter**  
     jumlah pengulangan maksimal yang dilakukan.
 
 #### Output
