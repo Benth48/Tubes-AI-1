@@ -5,7 +5,7 @@ Tugas Besar IF3170 - Artificial Intelligence
 
 Anggota Kelompok:
     1. 13222033 - Anas Fathurrahman
-    2. 
+    2. 10122043 - Beni Lesmana
     3. 
 
 Deskripsi:
@@ -27,64 +27,14 @@ from lib.sideways_move import sideways_move
 from lib.random_restart import random_restart
 from lib.utils import *
 
-import matplotlib.pyplot as plt
+
 # File Loader
 def load_input(file_path):
     with open(file_path, 'r') as file:
         data = json.load(file)
     return data
 
-#fungsi visualisasi hasil
-def display_schedule(solution, input_data):
-    """
-    Memformat dan mencetak jadwal akhir dengan format tabel yang rapi.
-    """
-    # Buat struktur data yang lebih mudah untuk ditampilkan, dikelompokkan per mata kuliah
-    schedule_by_mk = {}
-    mk_info = {mk['kode']: mk for mk in input_data['kelas_mata_kuliah']}
 
-    for slot, mk_kode in solution.items():
-        if mk_kode not in schedule_by_mk:
-            schedule_by_mk[mk_kode] = {
-                "jumlah_mahasiswa": mk_info[mk_kode]['jumlah_mahasiswa'],
-                "sks": mk_info[mk_kode]['sks'],
-                "waktu": [],
-                "ruangan": []
-            }
-        
-        hari, jam, ruangan = slot
-        schedule_by_mk[mk_kode]['waktu'].append(f"[{hari.capitalize()}, {jam}]")
-        schedule_by_mk[mk_kode]['ruangan'].append(ruangan)
-
-    # Cetak header tabel
-    print("\n" + "="*80)
-    print("HASIL PENJADWALAN AKHIR")
-    print("="*80)
-    print(f"{'#':<3} {'KODE':<12} {'JML MHS':<8} {'RUANGAN':<25} {'WAKTU':<30}")
-    print(f"-"*80)
-
-    # Cetak setiap baris jadwal
-    for i, (mk_kode, data) in enumerate(sorted(schedule_by_mk.items())):
-        # Menggabungkan list ruangan dan waktu menjadi string yang rapi
-        ruangan_str = ', '.join(sorted(list(set(data['ruangan']))))
-        waktu_str = ', '.join(sorted(data['waktu']))
-        
-        print(f"{i+1:<3} {mk_kode:<12} {data['jumlah_mahasiswa']:<8} {ruangan_str:<25} {waktu_str:<30}")
-    print("="*80)
-
-def plot_cost_history(cost_history, algorithm_name):
-    """
-    Menampilkan plot dari riwayat nilai cost function terhadap iterasi/langkah perbaikan.
-    """
-    plt.figure(figsize=(10, 6))
-    plt.plot(cost_history, marker='o', linestyle='-', markersize=4)
-    plt.title(f'Konvergensi Cost Function - Algoritma {algorithm_name}')
-    plt.xlabel('Langkah Perbaikan (Improvement Step)')
-    plt.ylabel('Nilai Konflik (Cost)')
-    plt.grid(True)
-    plt.tight_layout()
-    print("\nMenampilkan plot konvergensi. Tutup window plot untuk mengakhiri program.")
-    plt.show()
 
 def main():
 
@@ -130,20 +80,22 @@ def main():
     
     elif args.algoritma == 'steepest_ascent':
         # Pastikan fungsi steepest_ascent mengembalikan (solusi, riwayat_cost, total_iterasi)
-        final_solution, cost_history, _ = steepest_ascent(input_data)
+        final_solution, cost_history, _, durasi = steepest_ascent(input_data)
     
     elif args.algoritma == 'sideways_move':
         # Pastikan fungsi sideways_move mengembalikan (solusi, riwayat_cost, total_iterasi)
-        final_solution, cost_history, _ = sideways_move(input_data, maximum_sideways=args.sideways)
+        final_solution, cost_history, _, durasi = sideways_move(input_data, maximum_sideways=args.sideways)
     
     elif args.algoritma == 'random_restart':
         # Pastikan fungsi random_restart mengembalikan (solusi_terbaik, cost_terbaik, riwayat_cost_global)
-        final_solution, cost_history, _ = random_restart(input_data, max_restarts=args.restarts)
+        final_solution, cost_history, _, durasi = random_restart(input_data, maximum_restart=args.restarts)
 
     # Setelah algoritma berjalan, tampilkan output dan plot jika hasilnya ada
     if final_solution and cost_history:
         display_schedule(final_solution, input_data)
+        print('durasi dari algortima :', durasi, 'detik')
         plot_cost_history(cost_history, args.algoritma.replace('_', ' ').title())
+        
     else:
         print("Eksekusi algoritma tidak menghasilkan solusi.")
 

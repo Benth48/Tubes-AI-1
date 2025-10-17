@@ -1,6 +1,6 @@
 import json
 import random
-
+import matplotlib.pyplot as plt
 
 def initial_state(input_data) :
     jadwal = {}
@@ -50,3 +50,50 @@ def objective_function(input_data, state):
             selisih = jumlah_mahasiswa - kuota_ruangan
             konflik += selisih
     return konflik
+
+def plot_cost_history(cost_history, algorithm_name):
+    """
+    Menampilkan plot dari riwayat nilai cost function terhadap iterasi/langkah perbaikan.
+    """
+    plt.figure(figsize=(10, 6))
+    plt.plot(cost_history, marker='o', linestyle='-', markersize=4)
+    plt.title(f'Konvergensi Cost Function - Algoritma {algorithm_name}')
+    plt.xlabel('Iterasi')
+    plt.ylabel('Nilai Konflik (Cost)')
+    plt.grid(True)
+    plt.tight_layout()
+    print("\nMenampilkan plot konvergensi. Tutup window plot untuk mengakhiri program.")
+    plt.show()
+
+
+def display_schedule(solution, input_data):
+    mk_info = {mk['kode']: mk for mk in input_data['kelas_mata_kuliah']}
+
+    schedule_list = []
+    for slot, mk_kode in solution.items():
+        hari, jam, ruangan = slot
+        jumlah_mahasiswa = mk_info[mk_kode]['jumlah_mahasiswa']
+        
+        schedule_list.append({
+            "kode": mk_kode,
+            "jumlah_mahasiswa": jumlah_mahasiswa,
+            "hari": hari,
+            "jam": jam,
+            "ruangan": ruangan
+        })
+
+    schedule_list.sort(key=lambda x: (x['kode'], x['hari'], x['jam']))
+
+
+    print("\n" + "="*80)
+    print("HASIL PENJADWALAN")
+    print("="*80)
+    print(f"{'#':<4} {'KODE':<15} {'JML MHS':<10} {'WAKTU':<25} {'RUANGAN':<20}")
+    print(f"-"*80)
+
+    for i, entry in enumerate(schedule_list):
+        waktu_str = f"[{entry['hari'].capitalize()}, {entry['jam']}:00]"
+        
+        print(f"{i+1:<4} {entry['kode']:<15} {entry['jumlah_mahasiswa']:<10} {waktu_str:<25} {entry['ruangan']:<20}")
+        
+    print("="*80)
