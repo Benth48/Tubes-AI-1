@@ -1,50 +1,52 @@
 import json
 import random
-# File Loader
-def load_input(file_path):
-    with open(file_path, 'r') as file:
-        data = json.load(file)
-    return data
 
-# Kendala : bisa jadi 1 matkul dengan sks yg berbeda didefinisikan di waktu yang sama
+
 def initial_state(input_data) :
     jadwal = {}
     ruangan = [i['kode'] for i in input_data['ruangan']] 
     hari = ['senin', 'selasa', 'rabu', 'kamis', 'jumat']
     jam = list(range(7,18))
-    for j in input_data['kelas_mata_kuliah'] :
-        jadwal[j['kode']] = []
-        for _ in range (j['sks']) :
-            kelas = {
-                     'hari' : random.choice(hari),
-                     'jam_mulai' : random.choice(jam),
-                     'ruangan' : random.choice(ruangan)}
-            jadwal[j['kode']].append(kelas)
-    return jadwal
+    for mk in input_data['kelas_mata_kuliah']:
+        kode_mk = mk['kode']
+        sks = mk['sks']
 
+        sks_terpakai = 0
+        while sks_terpakai < sks:
+            hari_acak = random.choice(hari)
+            jam_acak = random.choice(jam)
+            ruangan_acak = random.choice(ruangan)
+            
+            slot = (hari_acak, jam_acak, ruangan_acak)
+
+            if slot not in jadwal:
+                jadwal[slot] = kode_mk
+                sks_terpakai += 1
+    return jadwal
 
 def objective_function(input_data, state):
     konflik=0
-    for mhs in input_data['mahasiswa'] :
-        for i in range(len(mhs['daftar_mk'])) :
-            for j in range(i+1,len(mhs['daftar_mk'])) :
-                konflik+=cek_konflik_mahasiswa(state[mhs['daftar_mk'][i]],state[mhs['daftar_mk'][j]])
-    for kls in state :
-        for jdw in state[kls]:
-            for rgn in input_data['ruangan'] :
-                if jdw['ruangan'] == rgn['kode'] :
-                    kuota_rgn = rgn['kuota']
-            for kmk in input_data['kelas_mata_kuliah'] :
-                if kmk['kode'] == kls :
-                    kuota_kmk = kmk['jumlah_mahasiswa']
-            if kuota_kmk>kuota_rgn :
-                konflik+=(kuota_kmk-kuota_rgn)
-    return konflik
+    mata_kuliah = {mk['kode']: mk for mk in input_data['kelas_mata_kuliah']}
+    ruangan = {r['kode']: r for r in input_data['ruangan']}
+    jadwal_mahasiswa = {}
+    for slot, mk_kode in state.items():
+        hari, jam, ruang_kode = slot
+        for mhs in input_data['mahasiswa']:
+            if mk_kode in mhs['daftar_mk']:
+                nim = mhs['nim']
+                if nim not in jadwal_mahasiswa:
+                    jadwal_mahasiswa[nim] = set()
 
-def cek_konflik_mahasiswa (mk1,mk2) :
-    konflik_kelas=0
-    for kelas1 in mk1 :
-        for kelas2 in mk2 :
-            if kelas1['hari']==kelas2['hari'] and kelas1['jam_mulai']==kelas2['jam_mulai'] :
-                konflik_kelas+=2
-    return konflik_kelas
+                # Cek apakah mahasiswa sudah ada jadwal di slot (hari, jam) ini
+                if (hari, jam) in jadwal_mahasiswa[nim]:
+                    konflik += 2 # Terjadi konflik!
+                else:
+                    jadwal_mahasiswa[nim].add((hari, jam))
+
+        kuota_ruangan = ruangan[ruang_kode]['kuota']
+        jumlah_mahasiswa = mata_kuliah[mk_kode]['jumlah_mahasiswa']
+        
+        if jumlah_mahasiswa > kuota_ruangan:
+            selisih = jumlah_mahasiswa - kuota_ruangan
+            konflik += selisih
+    return konflik

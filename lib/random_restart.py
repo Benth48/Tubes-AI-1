@@ -1,4 +1,4 @@
-# Tubes-AI-1/lib/simul.py
+# Tubes-AI-1/lib/random_restart.py
 import copy
 import random
 from .utils import initial_state, objective_function
