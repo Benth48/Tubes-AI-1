@@ -384,6 +384,11 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
 
         states.append([state, fitness(state, input_data)])
 
+    # print initial population
+    print("Initial Population:")
+    df = pd.DataFrame(states[0][0])
+    print(df)
+    print("Initial Fitness:", states[0][1])
 
     print(f"Melakukan swap {iteration}x...")
     fitness_history = []
