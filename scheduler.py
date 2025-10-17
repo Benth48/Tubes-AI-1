@@ -119,7 +119,7 @@ def main():
         
         # buat folder pake timestamp
         timestamp = int(time.time())
-        output_folder = f"output/jadwal_genetic_{timestamp}"
+        output_folder = f"output/jadwal_{args.algoritma}_{timestamp}"
         os.makedirs(output_folder)
 
         # buat template jadwal ruangan dalam dataframe
