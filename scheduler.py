@@ -100,8 +100,9 @@ def main():
     parser.add_argument('--restarts', type=int, default=10, help='Jumlah restart yang akan dilakukan (RRHC)')
 
     # Argumen untuk genetic algorithm
-    parser.add_argument('--generations', type=int, default=100, help='Jumlah generasi')
-    parser.add_argument('--population', type=int, default=50, help='Ukuran populasi')
+    parser.add_argument('--population', type=int, default=50, help='Ukuran populasi, default 50')
+    parser.add_argument('--iteration', type=int, default=100, help='Jumlah iterasi, default 100')
+    parser.add_argument('--method', type=str, default='rank', choices=['rank', 'roulette'], help='Metode seleksi, default rank')
 
 
     args = parser.parse_args()
@@ -125,7 +126,7 @@ def main():
     # Memanggil Algoritma
     if args.algoritma == "genetic":
         # Pastikan fungsi genetic Anda mengembalikan (solusi_akhir, riwayat_cost)
-        final_solution, cost_history = genetic(input_data, population_size=args.population, generations=args.generations)
+        final_solution, cost_history = genetic(input_data, args.population, args.iteration, args.method)
     
     elif args.algoritma == 'steepest_ascent':
         # Pastikan fungsi steepest_ascent mengembalikan (solusi, riwayat_cost, total_iterasi)
