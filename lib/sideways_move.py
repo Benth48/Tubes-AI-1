@@ -4,7 +4,8 @@ import random
 from .utils import initial_state, objective_function, display_schedule
 import time
 
-def sideways_move(input_data, maximum_sideways) :    
+def sideways_move(input_data, maximum_sideways) : 
+    print("\n=== Sideways Move Hill Climbing Algorithm ===\n")   
     waktu_mulai = time.perf_counter()
     solusi_awal = initial_state(input_data)
     solusi=copy.copy(solusi_awal)
@@ -49,9 +50,9 @@ def sideways_move(input_data, maximum_sideways) :
     print('solusi awal : ')
     display_schedule(solusi_awal,input_data)
     print('cost awal :', cost_function[0] )
-    print('solusi akhir :')
+    print('\nsolusi akhir :')
     display_schedule(solusi, input_data)
-    print('cost akhir :', cost_function[-1])
+    print('cost akhir :', cost_function[-1], "\n")
     return solusi,cost_function,iter, durasi
 
         

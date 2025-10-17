@@ -6,19 +6,20 @@ Tugas Besar IF3170 - Artificial Intelligence
 Anggota Kelompok:
     1. 13222033 - Anas Fathurrahman
     2. 10122043 - Beni Lesmana
-    3. 
+    3. 10122074 - Muhammad Zakkiy
 
 Deskripsi:
     Modul utama untuk menjalankan algoritma local search untuk
     penjadwalan mata kuliah di ITB.
-
-
 """
 
 # Import Modules
 
 import json
 import argparse
+import os
+import time
+import pandas as pd
 
 # Modul Genetic Algorithm
 from lib.genetic import genetic
@@ -110,6 +111,46 @@ def main():
     # Setelah algoritma berjalan, tampilkan output dan plot jika hasilnya ada
     if durasi :
         print('durasi dari algortima :', durasi, 'detik')
+        print("\nMenyimpan dalam file excel")
+
+        # mengecek folder output ada atau tidak
+        if not os.path.exists('output'):
+            os.makedirs('output')
+        
+        # buat folder pake timestamp
+        timestamp = int(time.time())
+        output_folder = f"output/jadwal_{args.algoritma}_{timestamp}"
+        os.makedirs(output_folder)
+
+        # buat template jadwal ruangan dalam dataframe
+        jadwal_ruangan = {}
+        hari_kuliah = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
+        jam_perkuliahan = range(7, 18)
+
+        # print(final_solution)
+
+        for ruangan in input_data["ruangan"]:
+            rows = []
+            for jam in jam_perkuliahan:
+                row = {"Waktu": jam}
+                for hari in hari_kuliah:
+                    row[hari] = ""
+                rows.append(row)
+            jadwal_ruangan[ruangan["kode"]] = pd.DataFrame(rows, columns=["Waktu", *hari_kuliah])
+
+            # ngemasukin jadwal, asumsi index 0 adalah hasil terbaik
+            for sesi in final_solution:
+                hari, jam, kode_ruangan = sesi
+                # buat huruf pertama hari jadi kapital
+                hari = hari.capitalize()
+                if kode_ruangan == ruangan["kode"]:
+                    jadwal_ruangan[ruangan["kode"]].loc[jadwal_ruangan[ruangan["kode"]]["Waktu"] == jam, hari] = final_solution[sesi]
+
+            # simpan ke excel
+            output_path = os.path.join(output_folder, f"jadwal_ruangan_{ruangan['kode']}.xlsx")
+            jadwal_ruangan[ruangan["kode"]].to_excel(output_path, index=False)
+            print(f"Jadwal ruangan {ruangan['kode']} disimpan di {output_path}")
+    
     if final_solution and cost_history :
         plot_cost_history(cost_history, args.algoritma.replace('_', ' ').title())
     elif cost_decrease and cost_restart :
