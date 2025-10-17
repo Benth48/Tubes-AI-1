@@ -462,10 +462,12 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
 
 
     # Visualisasi fitness history
-    plt.plot(fitness_history, marker='o')
-    plt.xlabel("Iterasi")
-    plt.ylabel("Fitness")
-    plt.title("Fitness History (Less is better brok)")
-    plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
-    plt.gca().yaxis.set_major_locator(MaxNLocator(integer=True))
-    plt.show()
+    # plt.plot(fitness_history, marker='o')
+    # plt.xlabel("Iterasi")
+    # plt.ylabel("Fitness")
+    # plt.title("Fitness History (Less is better brok)")
+    # plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
+    # plt.gca().yaxis.set_major_locator(MaxNLocator(integer=True))
+    # plt.show()
+
+    return states[0][0], fitness_history
