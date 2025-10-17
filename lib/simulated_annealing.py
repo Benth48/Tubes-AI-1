@@ -2,19 +2,18 @@ import random
 import math
 import matplotlib.pyplot as plt
 import time
+import pandas as pd
+import os
 
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
 JAM = list(range(7, 18)) 
 
 BOBOT_PRIORITAS = {1: 1.75, 2: 1.5, 3: 1.25} 
 
-
 def buat_initial_state(kelas_mk, ruangan):
-    """Membuat jadwal awal secara acak (initial state)."""
     jadwal = {}
     list_ruangan = list(ruangan.keys())
     
-    # Buat daftar semua slot waktu yang mungkin (1 jam per slot)
     slot_waktu_ruang = []
     for hari in HARI:
         for jam in JAM:
@@ -34,7 +33,6 @@ def buat_initial_state(kelas_mk, ruangan):
     return jadwal
 
 def hitung_cost(jadwal, kelas_mk, ruangan, mahasiswa):
-    """Menghitung total biaya (penalti) dari sebuah jadwal."""
     total_cost = 0
     
     cost_mahasiswa = 0
@@ -64,7 +62,6 @@ def hitung_cost(jadwal, kelas_mk, ruangan, mahasiswa):
     return total_cost
 
 def dapatkan_neighbor(jadwal, ruangan):
-    """Menghasilkan jadwal baru dengan melakukan satu perubahan acak."""
     neighbor = jadwal.copy()
     
     langkah = random.choice(["tukar", "pindah"])
@@ -95,8 +92,93 @@ def dapatkan_neighbor(jadwal, ruangan):
 
     return neighbor
 
+def simpan_jadwal_per_ruangan_excel(jadwal, list_hari, list_jam):
+    if not jadwal:
+        print("Jadwal kosong, tidak ada file yang dibuat.")
+        return
+
+    data_list = []
+    for (hari, jam, ruang), mk in jadwal.items():
+        data_list.append({"Hari": hari, "Jam": jam, "Ruangan": ruang, "MK": mk})
+    
+    df_flat = pd.DataFrame(data_list)
+    
+    ruangan_unik = df_flat['Ruangan'].unique()
+    
+    if not os.path.exists("output"):
+        os.makedirs("output")
+    
+    output_folder = f"output/jadwal_simulated_annealing_{int(time.time())}"
+    os.makedirs(output_folder)
+
+    for ruang in ruangan_unik:
+        df_ruang = df_flat[df_flat['Ruangan'] == ruang]
+        
+        jadwal_pivoted = df_ruang.pivot_table(
+            index='Jam', 
+            columns='Hari', 
+            values='MK', 
+            aggfunc='first'
+        )
+        
+        jadwal_pivoted = jadwal_pivoted.reindex(index=list_jam, columns=list_hari)
+        
+        jadwal_pivoted.fillna('', inplace=True)
+
+        output_path = os.path.join(output_folder, f"jadwal_ruangan_{ruang}.xlsx")
+        jadwal_pivoted.to_excel(output_path)
+
+def format_jadwal(jadwal, data_mk):
+    if not jadwal:
+        return []
+
+    jadwal_per_mk = {}
+    for (hari, jam, ruang), kode_mk in jadwal.items():
+        if kode_mk not in jadwal_per_mk:
+            jadwal_per_mk[kode_mk] = []
+        jadwal_per_mk[kode_mk].append({'hari': hari, 'jam': jam, 'ruang': ruang})
+
+    tabel_data = []
+    for kode_mk, slots in jadwal_per_mk.items():
+        per_hari_ruang = {}
+        for slot in slots:
+            key = (slot['hari'], slot['ruang'])
+            if key not in per_hari_ruang:
+                per_hari_ruang[key] = []
+            per_hari_ruang[key].append(slot['jam'])
+
+        for (hari, ruang), list_jam in per_hari_ruang.items():
+            list_jam.sort()
+            if not list_jam: continue
+
+            jam_mulai = list_jam[0]
+            durasi = 1
+            for i in range(1, len(list_jam)):
+                if list_jam[i] == list_jam[i-1] + 1:
+                    durasi += 1
+                else:
+                    tabel_data.append({
+                        "Kode Mata Kuliah": kode_mk, "Jumlah Mahasiswa": data_mk[kode_mk]['jumlah_mahasiswa'],
+                        "Ruangan": ruang, "Waktu": f"{hari}, Jam {jam_mulai}:00", "Durasi (jam)": durasi
+                    })
+                    jam_mulai = list_jam[i]
+                    durasi = 1
+            tabel_data.append({
+                "Kode Mata Kuliah": kode_mk, "Jumlah Mahasiswa": data_mk[kode_mk]['jumlah_mahasiswa'],
+                "Ruangan": ruang, "Waktu": f"{hari}, Jam {jam_mulai}:00", "Durasi (jam)": durasi
+            })
+    
+    tabel_data.sort(key=lambda x: (x['Kode Mata Kuliah'], x['Waktu']))
+
+    tabel_data = pd.DataFrame(tabel_data)
+    grouped_tabel_data = tabel_data.groupby('Kode Mata Kuliah').agg({
+    'Jumlah Mahasiswa': 'first' ,
+    'Ruangan': lambda x: ', '.join(x.astype(str)), 
+    'Durasi (jam)': lambda x: ', '.join(x.astype(str))
+    })
+    return grouped_tabel_data
+
 def simulated_annealing(input_data):
-    """Menjalankan algoritma Simulated Annealing untuk mencari jadwal optimal."""
     list_probabilitas = []
     list_iterasi = []
     list_objective = []
@@ -149,35 +231,36 @@ def simulated_annealing(input_data):
             list_probabilitas.append(probabilitas_penerimaan)
         
         if cost_sekarang < cost_terbaik:
-            # Ditemukan solusi global yang lebih baik
             solusi_terbaik = solusi_sekarang
             cost_terbaik = cost_sekarang
             
-            # Reset pelacak
             iterations_since_last_improvement = 0
             is_currently_stuck = False
         else:
-            # Tidak ada perbaikan pada solusi terbaik di iterasi ini
             iterations_since_last_improvement += 1
         
         list_objective.append(cost_terbaik)
         
         if iterations_since_last_improvement > stuck_threshold and not is_currently_stuck:
             stuck_frequency_counter += 1
-            is_currently_stuck = True # Tandai bahwa kita sedang dalam kondisi stuck
+            is_currently_stuck = True 
         
         temperatur_sekarang *= cooling_rate
 
     waktu_selesai = time.perf_counter()
     durasi = waktu_selesai - waktu_mulai
+    print(f"State awal : ")
+    print(format_jadwal(solusi_awal, kelas_mk_dict))
+    print()
 
-    print(f"State Awal :")
+    print(f"State akhir : ")
+    print(format_jadwal(solusi_awal, kelas_mk_dict))
+    print()
+    
     cost_awal = hitung_cost(solusi_awal, kelas_mk_dict, ruangan_dict, mahasiswa_dict)
     print(f"Nilai objective function awal: {cost_awal}")
-
     print(f"Nilai objective function akhir: {cost_terbaik}")
     print(f"Durai Proses Pencarian : {durasi:.4f} detik")
-    print(f"Nilai objective function akhir yang dicapai : {cost_terbaik}")
 
     print(f"Frekuensi stuck di local optima : {stuck_frequency_counter}")
     list_iterasi = [i for i in range(len(list_objective))]
@@ -189,5 +272,7 @@ def simulated_annealing(input_data):
     plt.grid(True)
     plt.ylim(0, 1)
     plt.show()
+
+    simpan_jadwal_per_ruangan_excel(solusi_terbaik, HARI, JAM)
 
     return solusi_terbaik, list_objective

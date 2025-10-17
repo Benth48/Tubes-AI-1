@@ -6,7 +6,7 @@ Tugas Besar IF3170 - Artificial Intelligence
 Anggota Kelompok:
     1. 13222033 - Anas Fathurrahman
     2. 10122043 - Beni Lesmana
-    3. 
+    3. 10122074 - Muhammad Zakkiy
 
 Deskripsi:
     Modul utama untuk menjalankan algoritma local search untuk
