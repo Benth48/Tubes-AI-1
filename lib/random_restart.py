@@ -24,7 +24,9 @@ def random_restart(input_data, maximum_restart) :
             print(f"terdapat solusi yang memiliki cost lebih kecil yaitu {cost_global} dengan iterasi {iter_global}")
             if cost_global == 0:
                 print("Telah didapatkan solusi optimum global")
+                plot_cost_history(cost_list_lokal, f'random restart dengan restart ke {i+1}/{maximum_restart}')
                 break
+            
         plot_cost_history(cost_list_lokal, f'random restart dengan restart ke {i+1}/{maximum_restart}')
 
     return solusi_global, cost_list_global, iter_global
