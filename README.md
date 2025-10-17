@@ -1,6 +1,64 @@
 # Tubes-AI-1
 
-### Stochastic Hill Climbing Algortihm
+### Steepest Ascent Hill Climbing Algorithm
+Algoritma Steepest-Ascent Hill Climbing adalah varian dari algoritma Hill Climbing yang pada setiap langkahnya akan mengevaluasi semua kemungkinan keadaan tetangga (neighboring states) dan memilih langkah yang memberikan peningkatan paling signifikan (pendakian paling curam) untuk dituju selanjutnya. Proses ini terus berlanjut hingga mencapai keadaan di mana tidak ada tetangga yang memberikan nilai lebih baik, yang dikenal sebagai optimum lokal. Dapat dipanggil dengan instruksi CLI berikut:
+```bash
+python3 scheduler.py <file_input.path.json> steepest_ascent 
+```
+#### Daftar Argumen
+1. **file_input_path.json** 
+    Merupakan lokasi input file berupa file JSON dengan format sesuai spesifikasi.
+
+2. **silent (Opsional)**
+    Merupakan flag untuk menjalankan program dalam mode senyap, yaitu tanpa menghasilkan output print maupun plot sama sekali. 
+    Contoh penggunaan: 
+```bash
+    python3 scheduler.py <file_input_path.json> steepest_ascent --silent
+```
+
+#### Output
+Output berupa statistik komputasi seperti waktu komputasi, state awal, state hasil akhir, dan nilai objective akhir yang ditunjukkan pada terminal. Untuk grafik nilai objective per iterasi akan ditunjukkan pada grafik matplotlib. Hasil penjadwalan tiap ruangan disimpan pada file xlsx di folder output dengan flag nama stochastic dan timestamp dari runtime.
+
+### Sideways Move Hill Climbing Algorithm
+Algoritma Sideways Move Hill Climbing adalah varian dari algoritma Hill Climbing yang memperbolehkan algoritma untuk mengambil langkah ke keadaan tetangga (neighboring state) yang memiliki nilai objective function sama persis dengan keadaan saat ini. Algoritma ini dirancang untuk mengatasi masalah "dataran tinggi permukaan datar" (plateaus), yaitu area di mana semua langkah di sekitarnya tidak memberikan perbaikan tetapi juga tidak lebih buruk. Dapat dipanggil dengan instruksi CLI berikut:
+```bash 
+python3  scheduler.py <file_input_path.json> sideways_move --sideways <int>
+```
+#### Daftar Argumen
+
+1. **file_input_path.json**  
+    Merupakan lokasi input file berupa JSON file dengan format sesuai spesifikasi.
+
+2. **sideways**  
+    Menentukan jumlah maksimum perpindahan menyamping yang diizinkan sebelum pencarian berhenti.
+
+#### Output
+Output berupa statistik komputasi seperti waktu komputasi, state awal, state hasil akhir, dan nilai objective akhir yang ditunjukkan pada terminal. Untuk grafik nilai objective per iterasi akan ditunjukkan pada grafik matplotlib. Hasil penjadwalan tiap ruangan disimpan pada file xlsx di folder output dengan flag nama sideways_move dan timestamp dari runtime.
+
+### Random Restart Hill Climbing Algorithm
+Random-Restart Hill Climbing adalah sebuah algoritma pencarian yang mengatasi kelemahan utama dari algoritma Hill Climbing standar dengan cara menjalankan proses Hill Climbing berulang kali, di mana setiap pengulangan dimulai dari titik awal yang dipilih secara acak. Hasil terbaik dari semua pengulangan tersebut kemudian disimpan sebagai solusi akhir. Dapat dipanggil dengan instruksi CLI berikut:
+```bash 
+python3  scheduler.py <file_input_path.json> random_restart --restart <int>
+```
+#### Daftar Argumen
+
+1. **file_input_path.json**  
+    Merupakan lokasi input file berupa JSON file dengan format sesuai spesifikasi.
+
+2. **restart**  
+    Menentukan jumlah maksimum pengulangan (restart) yang diizinkan sebelum pencarian berhenti.
+    
+3. **silent (Opsional)**
+    Merupakan flag untuk menjalankan program dalam mode senyap, yaitu tanpa menghasilkan output print maupun plot sama sekali. 
+    Contoh penggunaan: 
+```bash
+    python3 scheduler.py <file_input_path.json> random_restart --restart <int> --silent
+```
+
+#### Output
+Output berupa statistik komputasi seperti durasi eksekusi, serta visualisasi keadaan awal dan keadaan akhir di setiap pengulangan (restart) yang ditampilkan di terminal. Selain itu, sebuah grafik yang menunjukkan perubahan nilai cost function di setiap pengulangan (restart) dan grafik ketika mendapatkan solusi yang lebih baik pada suatu pengulangan (restart) akan ditampilkan menggunakan Matplotlib. Hasil penjadwalan tiap ruangan disimpan pada file xlsx di folder output dengan flag nama random_restart dan timestamp dari runtime.
+
+### Stochastic Hill Climbing Algorithm
 
 Algoritma Stochastic Hill Climbing adalah algoritma local search yang mencari solusi secara bertahap dengan mengambil sebuah successor random dari state saat ini, kemudian membandingkan antara nilai objective function dari state sekarang dan nilai objective function dari successor yang diambil. Dapat dipanggil dengan instruksi CLI berikut:
 
@@ -20,7 +78,7 @@ python3 scheduler.py <file_input_path.json> stochastic --max_iter <int>
 
 Output berupa statistik komputasi seperti waktu komputasi dan state hasil akhir yang ditunjukkan pada terminal. Hasil penjadwalan tiap ruangan disimpan pada file xlsx di folder output dengan flag nama genetic dan timestamp dari runtime.
 
-### Simulated Annealing Algortihm
+### Simulated Annealing Algorithm
 
 Algoritma ini mencari solusi dengan cara menjelajahi berbagai kemungkinan secara luas di awal pencarian dan secara bertahap mengurangi eksplorasi untuk fokus pada solusi yang lebih baik. Dapat dipanggil dengan instruksi CLI berikut:
 
@@ -67,4 +125,4 @@ python3 scheduler.py <file_input_path.json> genetic --iteration <int> --populati
 
 #### Output
 
-Output berupa statistik komputasi seperti waktu komputasi, state hasil akhir, fitness akhir yang ditunjukkan pada terminal. Untuk grafik fitness seiring waktu ditunjukkan pada grafik mathplotlib. Hasil penjadwalan tiap ruangan disimpan pada file xlsx di folder output dengan flag nama genetic dan timestamp dari runtime 
+Output berupa statistik komputasi seperti waktu komputasi, state hasil akhir, fitness akhir yang ditunjukkan pada terminal. Untuk grafik fitness seiring waktu ditunjukkan pada grafik matplotlib. Hasil penjadwalan tiap ruangan disimpan pada file xlsx di folder output dengan flag nama genetic dan timestamp dari runtime 
