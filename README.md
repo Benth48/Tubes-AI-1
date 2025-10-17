@@ -1,5 +1,42 @@
 # Tubes-AI-1
 
+### Stochastic Hill Climbing Algortihm
+
+Algoritma Stochastic Hill Climbing adalah algoritma local search yang mencari solusi secara bertahap dengan mengambil sebuah successor random dari state saat ini, kemudian membandingkan antara nilai objective function dari state sekarang dan nilai objective function dari successor yang diambil. Dapat dipanggil dengan instruksi CLI berikut:
+
+```bash
+python3 scheduler.py <file_input_path.json> stochastic --max_iter <int>
+```
+
+#### Daftar Argumen
+
+1. **file_input_path.json**  
+    Merupakan lokasi input file berupa JSON file dengan format sesuai spesifikasi.
+
+2. **max_ter**  
+    jumlah pengulangan maksimal yang dilakukan.
+
+#### Output
+
+Output berupa statistik komputasi seperti waktu komputasi dan state hasil akhir yang ditunjukkan pada terminal. Hasil penjadwalan tiap ruangan disimpan pada file xlsx di folder output dengan flag nama genetic dan timestamp dari runtime.
+
+### Simulated Annealing Algortihm
+
+Algoritma ini mencari solusi dengan cara menjelajahi berbagai kemungkinan secara luas di awal pencarian dan secara bertahap mengurangi eksplorasi untuk fokus pada solusi yang lebih baik. Dapat dipanggil dengan instruksi CLI berikut:
+
+```bash
+python3 scheduler.py <file_input_path.json> simulated_annealing
+```
+
+#### Daftar Argumen
+
+1. **file_input_path.json**  
+    Merupakan lokasi input file berupa JSON file dengan format sesuai spesifikasi.
+
+#### Output
+
+Output berupa statistik komputasi seperti waktu komputasi dan state hasil akhir yang ditunjukkan pada terminal. Untuk grafik temperatur seiring waktu ditunjukkan pada grafik mathplotlib. Hasil penjadwalan tiap ruangan disimpan pada file xlsx di folder output dengan flag nama genetic dan timestamp dari runtime.
+
 ### Genetic Algorithm
 
 Menggunakan metode crossover dan mutasi untuk mencari jadwal yang paling optimal. Dapat dipanggil dengan instruksi CLI berikut:
@@ -11,7 +48,6 @@ python3 scheduler.py <file_input_path.json> genetic --iteration <int> --populati
 #### Daftar Argumen
 
 1. **file_input_path.json**  
-    Merupakan lokasi input file berupa JSON file dengan format sesuai spesifikasi.  
     Merupakan lokasi input file berupa JSON file dengan format sesuai spesifikasi.
 
 2. **iteration**  
