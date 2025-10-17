@@ -1,20 +1,18 @@
 # Tubes-AI-1/lib/steepest_ascent.py
 import copy
 import random
-from .utils import initial_state, objective_function
-
+from .utils import initial_state, objective_function, display_schedule
+import time
 
 def steepest_ascent(input_data) :    
-    print('steepest ascent module')
-    print("Input data:", input_data)
-    solusi = initial_state(input_data)
-    print(solusi)
+    waktu_mulai = time.perf_counter()
+    solusi_awal = initial_state(input_data)
+    solusi=copy.copy(solusi_awal)
     cost_function=[objective_function(input_data,solusi)]
     ruangan = [i['kode'] for i in input_data['ruangan']] 
     hari = ['senin', 'selasa', 'rabu', 'kamis', 'jumat']
     jam = list(range(7,18))
     iter=0
-    print(f"Memulai Steepest Ascent Hill Climbing .")
     while True :
         count=False
         for jwl in list(solusi.keys()) :
@@ -41,9 +39,10 @@ def steepest_ascent(input_data) :
         iter +=1           
         if not count or cost_function[-1]==0:
             break
-    print(solusi,iter, cost_function)
-
-    return solusi,cost_function,iter
+    waktu_selesai = time.perf_counter()
+    durasi = waktu_selesai-waktu_mulai
+    display_schedule(solusi_awal,input_data)
+    return solusi,cost_function,iter, durasi
 
         
     
