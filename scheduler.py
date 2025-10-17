@@ -100,7 +100,6 @@ def main():
 
     elif args.algoritma == "stochastic":
         final_solution, cost_history = stochastic_hill_climbing(input_data, max_iterations=args.max_iter)
-        
 
     # Setelah algoritma berjalan, tampilkan output dan plot jika hasilnya ada
     if final_solution and cost_history:
