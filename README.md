@@ -7,6 +7,8 @@ Anggota Tim :
 
 Kami ucapkan terimakasih kepada Bu Nur Ulfa Maulidevi sebagai dosen pengampu kami dalam mata kuliah Artificial Intelligence IF3170 serta Bu Yani Widyani sebagai kaprodi yang telah memberikan kami kesempatan mengikuti program paket minor AI dan Data Science
 
+Disclaimer : Banyak komentar dan log yang kami tulis dengan bahasa non baku sebagai verifikasi penulisan kode bukanlah hasil LLM dan kami kerjakan sesuai ide kami masing-masing.
+
 Semua algortima dijalankan menggunakan CLI untuk alasan efisiensi dan modularitas dengan dokumentasi sebagai berikut:
 
 
