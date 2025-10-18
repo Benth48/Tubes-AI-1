@@ -67,9 +67,45 @@ def main():
 
     args = parser.parse_args()
 
+    # validasi argumen lokasi file
+    if not os.path.isfile(args.input_file):
+        print(f"Error: File input '{args.input_file}' tidak ditemukan.")
+        return
+    
+    # validasi input algoritma sideways move hill climbing
+    if args.algoritma == 'sideways_move' and args.sideways < 1:
+        print("Error: Jumlah maksimum sideways minimal 1.")
+        return
+    
+    # validasi input algoritma random restart hill climbing
+    if args.algoritma == 'random_restart' and args.restarts < 1:
+        print("Error: Jumlah restart minimal 1.")
+        return
+    
+    # validasi input stochastic hill climbing
+    if args.algoritma == 'stochastic' and args.max_iter < 1:
+        print("Error: Iterasi maksimal harus lebih dari 0.")
+        return
+    
+    # validasi input genetic algorithm
+    if args.algoritma == 'genetic':
+        if args.population < 2:
+            print("Error: Ukuran populasi minimal adalah 2.")
+            return
+        if args.iteration < 1:
+            print("Error: Jumlah iterasi minimal adalah 1.")
+            return
+
     # Memanggil file loader
     input_data = load_input(args.input_file)
     print("Input data berhasil dimuat.")
+
+    # cek format input
+    if not cek_format_input(input_data):
+        print("Error: Format file input tidak sesuai.")
+        return
+    
+    print("Format file input dan argumen valid.")
 
     # Memanggil Algoritma
 
