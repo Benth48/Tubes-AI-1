@@ -1,5 +1,15 @@
 # Tubes-AI-1
 
+Anggota Tim :
+- Anas Fathurrahman, Teknik Elektro 13222033
+- Beni Lesmana, Matematika 10122043
+- Muhammad Zakkiy, Matematika 10122074
+
+Kami ucapkan terimakasih kepada Bu Nur Ulfa Maulidevi sebagai dosen pengampu kami dalam mata kuliah Artificial Intelligence IF3170 serta Bu Yani Widyani sebagai kaprodi yang telah memberikan kami kesempatan mengikuti program paket minor AI dan Data Science
+
+Semua algortima dijalankan menggunakan CLI untuk alasan efisiensi dan modularitas dengan dokumentasi sebagai berikut:
+
+
 ### Steepest Ascent Hill Climbing Algorithm
 Algoritma Steepest-Ascent Hill Climbing adalah varian dari algoritma Hill Climbing yang pada setiap langkahnya akan mengevaluasi semua kemungkinan keadaan tetangga (neighboring states) dan memilih langkah yang memberikan peningkatan paling signifikan (pendakian paling curam) untuk dituju selanjutnya. Proses ini terus berlanjut hingga mencapai keadaan di mana tidak ada tetangga yang memberikan nilai lebih baik, yang dikenal sebagai optimum lokal. Dapat dipanggil dengan instruksi CLI berikut:
 ```bash
