@@ -14,6 +14,7 @@ import time
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 import os
+import statistics
 
 # Fitness function
 def fitness(state, input_data=None):
@@ -170,7 +171,6 @@ Genetic Swap (Metode Rank)
 - Melakukan penukaran maksimum 50% populasi
 - melakukan penukaran secara acak
 - Melakukan penukaran pada level kode mata kuliah
-- Melakukan swap pada 10% populasi terbaik
 - Membuat mutasi baru
 - Mengembalikan populasi baru dengan ukuran yang sama
 - Mengurutkan populasi berdasarkan fitness
@@ -182,13 +182,13 @@ def swap_rank(states, input_data, population_size):
     new_states = copy.deepcopy(states)
     max_swaps = max(1, len(states) // 2)
     num_swaps = random.randint(0, max_swaps-1)
-    top_10_percent = max(1, population_size // 10)
+    top_40_percent = max(1, population_size // 5 * 2)
 
     # urutkan new_state berdasarkan fitness
     new_states.sort(key=lambda x: x[1])
 
-    for k in range (top_10_percent):
-        for l in range(k+1, top_10_percent):
+    for k in range (top_40_percent):
+        for l in range(k+1, top_40_percent):
             selected_indexes = []
             new_state_a = copy.deepcopy(new_states[k])
             new_state_b = copy.deepcopy(new_states[l])
@@ -390,8 +390,18 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
     print(f"Melakukan swap {iteration}x...")
     fitness_history = []
     avg_fitness_history = []
+    deviation_history = []
     states.sort(key=lambda x: x[1])
     fitness_history.append(states[0][1])
+
+    initial_values = [state[1] for state in states]
+
+    initial_sum = 0
+    for val in initial_values:
+        initial_sum += val
+
+    avg_fitness_history.append(initial_sum / population_size)
+    deviation_history.append(statistics.stdev(initial_values))
 
     for i in range(iteration):
         if method == "rank":
@@ -405,11 +415,16 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
         fitness_history.append(states[0][1])
 
         sum = 0
-        for i in range(population_size):
-            sum += states[i][1]
+        all_values = []
+        for j in range(population_size):
+            sum += states[j][1]
+            all_values.append(states[j][1])
         avg_fitness = sum / population_size
         avg_fitness_history.append(avg_fitness)
 
+        # hitung deviase standar
+        stdev = statistics.stdev(all_values)
+        deviation_history.append(stdev)
 
 
     time_end = time.time()
@@ -423,11 +438,14 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
     df = pd.DataFrame(initial_state[0][0])
     print(df)
     print("\nInitial Fitness:", initial_state[0][1], "\n")
+    print("Initial Fitness:", avg_fitness_history[0], "+/-", deviation_history[0], "\n")
+    
 
     print("=== Hasil Akhir ===\n")
     df = pd.DataFrame(states[0][0])
     print(df)
     print("\nFitness akhir:", states[0][1], "\n")
+    print("Fitness akhir:", avg_fitness_history[-1], "+/-", deviation_history[-1], "\n")
 
     # menyimpan data dalam excel untuk jadwal per ruangan kuliah
     # cek apakah ada folder output
