@@ -37,9 +37,9 @@ def objective_function(input_data, state):
                 if nim not in jadwal_mahasiswa:
                     jadwal_mahasiswa[nim] = set()
 
-                # Cek apakah mahasiswa sudah ada jadwal di slot (hari, jam) ini
+
                 if (hari, jam) in jadwal_mahasiswa[nim]:
-                    konflik += 2 # Terjadi konflik!
+                    konflik += 2
                 else:
                     jadwal_mahasiswa[nim].add((hari, jam))
 
