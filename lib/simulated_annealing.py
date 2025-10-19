@@ -178,7 +178,7 @@ def format_jadwal(jadwal, data_mk):
     })
     return grouped_tabel_data
 
-def simulated_annealing(input_data):
+def simulated_annealing(input_data, temperatur_awal, temperatur_akhir, cooling_rate):
     list_probabilitas = []
     list_iterasi = []
     list_objective = []
