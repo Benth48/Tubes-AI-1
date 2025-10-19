@@ -184,10 +184,6 @@ def simulated_annealing(input_data, temperatur_awal, temperatur_akhir, cooling_r
     list_objective = []
 
     waktu_mulai = time.perf_counter()
-
-    temperatur_awal = 100
-    temperatur_akhir = 0.1
-    cooling_rate = 0.99
     
     temperatur_sekarang = temperatur_awal
 
