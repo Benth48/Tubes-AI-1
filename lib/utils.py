@@ -52,9 +52,6 @@ def objective_function(input_data, state):
     return konflik
 
 def plot_cost_history(cost_history, algorithm_name):
-    """
-    Menampilkan plot dari riwayat nilai cost function terhadap iterasi/langkah perbaikan.
-    """
     plt.figure(figsize=(10, 6))
     plt.plot(cost_history, marker='o', linestyle='-', markersize=4)
     plt.title(f'Konvergensi Cost Function - Algoritma {algorithm_name}')
