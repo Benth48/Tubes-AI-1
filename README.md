@@ -95,13 +95,19 @@ Output berupa statistik komputasi seperti waktu komputasi dan state hasil akhir 
 Algoritma ini mencari solusi dengan cara menjelajahi berbagai kemungkinan secara luas di awal pencarian dan secara bertahap mengurangi eksplorasi untuk fokus pada solusi yang lebih baik. Dapat dipanggil dengan instruksi CLI berikut:
 
 ```bash
-python3 scheduler.py <file_input_path.json> simulated_annealing
+python3 scheduler.py <file_input_path.json> simulated_annealing --initial_temperature <float> --final_temperature <float> --cooling_rate <float>
 ```
 
 #### Daftar Argumen
 
 1. **file_input_path.json**  
     Merupakan lokasi input file berupa JSON file dengan format sesuai spesifikasi.
+2. **initial_temperature**
+   Temperatur awal algoritma.
+3. **final_temperature**
+   Temperatur akhir algoritma.
+4. **cooling_rate**
+   Parameter yang menentukan seberapa cepat temperatur diturunkan selama proses optimisasi.
 
 #### Output
 

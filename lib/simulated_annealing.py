@@ -178,16 +178,12 @@ def format_jadwal(jadwal, data_mk):
     })
     return grouped_tabel_data
 
-def simulated_annealing(input_data):
+def simulated_annealing(input_data, temperatur_awal, temperatur_akhir, cooling_rate):
     list_probabilitas = []
     list_iterasi = []
     list_objective = []
 
     waktu_mulai = time.perf_counter()
-
-    temperatur_awal = 100
-    temperatur_akhir = 0.1
-    cooling_rate = 0.99
     
     temperatur_sekarang = temperatur_awal
 
@@ -239,7 +235,7 @@ def simulated_annealing(input_data):
         else:
             iterations_since_last_improvement += 1
         
-        list_objective.append(cost_terbaik)
+        list_objective.append(cost_sekarang)
         
         if iterations_since_last_improvement > stuck_threshold and not is_currently_stuck:
             stuck_frequency_counter += 1

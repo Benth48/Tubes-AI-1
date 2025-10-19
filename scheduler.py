@@ -59,6 +59,11 @@ def main():
     # Argumen untuk stochastic hill climbing
     parser.add_argument('--max_iter', type=int, default=5000, help='Iterasi maksimal')
 
+    # Argumen untuk stochastic hill climbing
+    parser.add_argument('--initial_temperature', type=float, default=100.0, help='Iterasi maksimal')
+    parser.add_argument('--final_temperature', type=float, default=0.1, help='Iterasi maksimal')
+    parser.add_argument('--cooling_rate', type=float, default=0.99, help='Iterasi maksimal')
+
     # Argumen untuk genetic algorithm
     parser.add_argument('--population', type=int, default=50, help='Ukuran populasi, default 50')
     parser.add_argument('--iteration', type=int, default=100, help='Jumlah iterasi, default 100')
@@ -86,6 +91,24 @@ def main():
     if args.algoritma == 'stochastic' and args.max_iter < 1:
         print("Error: Iterasi maksimal harus lebih dari 0.")
         return
+    
+    # validasi input simulated annealing
+    if args.algoritma == 'simulated_annealing':
+        if args.initial_temperature <= 0:
+            print("Error: Temperatur awal harus lebih dari 0.")
+            return
+        
+        if args.final_temperature <= 0:
+            print("Error: Temperatur akhir harus lebih dari 0.")
+            return
+        
+        if args.final_temperature > args.initial_temperature:
+            print("Error: Nilai dari temperatur awal harus lebih besar dari temperature akhir")
+            return
+        
+        if args.cooling_rate <= 0 or args.cooling_rate >= 1:
+            print("Error: Nilai dari cooling rate diantara 0 dan 1")
+            return
     
     # validasi input genetic algorithm
     if args.algoritma == 'genetic':
@@ -139,7 +162,7 @@ def main():
         final_solution, cost_restart, cost_decrease, _, durasi = random_restart(input_data, maximum_restart=args.restarts, silent=args.silent)
     
     elif args.algoritma == "simulated_annealing":
-        final_solution, cost_history = simulated_annealing(input_data)
+        final_solution, cost_history = simulated_annealing(input_data, args.initial_temperature, args.final_temperature, args.cooling_rate)
 
     elif args.algoritma == "stochastic":
         final_solution, cost_history = stochastic_hill_climbing(input_data, max_iterations=args.max_iter)
