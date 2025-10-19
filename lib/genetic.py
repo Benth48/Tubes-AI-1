@@ -389,6 +389,7 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
 
     print(f"Melakukan swap {iteration}x...")
     fitness_history = []
+    avg_fitness_history = []
     states.sort(key=lambda x: x[1])
     fitness_history.append(states[0][1])
 
@@ -402,6 +403,14 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
             break
 
         fitness_history.append(states[0][1])
+
+        sum = 0
+        for i in range(population_size):
+            sum += states[i][1]
+        avg_fitness = sum / population_size
+        avg_fitness_history.append(avg_fitness)
+
+
 
     time_end = time.time()
 
@@ -465,12 +474,12 @@ def genetic(input_data, population_size=50, iteration=100, method="rank"):
 
 
     # Visualisasi fitness history
-    # plt.plot(fitness_history, marker='o')
-    # plt.xlabel("Iterasi")
-    # plt.ylabel("Fitness")
-    # plt.title("Fitness History (Less is better brok)")
-    # plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
-    # plt.gca().yaxis.set_major_locator(MaxNLocator(integer=True))
-    # plt.show()
+    plt.plot(avg_fitness_history, marker='o')
+    plt.xlabel("Iterasi")
+    plt.ylabel("Fitness")
+    plt.title("Avg Fitness History (Less is better brok)")
+    plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
+    plt.gca().yaxis.set_major_locator(MaxNLocator(integer=True))
+    plt.show()
 
     return states[0][0], fitness_history
