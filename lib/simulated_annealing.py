@@ -239,7 +239,7 @@ def simulated_annealing(input_data):
         else:
             iterations_since_last_improvement += 1
         
-        list_objective.append(cost_terbaik)
+        list_objective.append(cost_sekarang)
         
         if iterations_since_last_improvement > stuck_threshold and not is_currently_stuck:
             stuck_frequency_counter += 1
