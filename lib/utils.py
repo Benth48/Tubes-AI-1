@@ -37,9 +37,9 @@ def objective_function(input_data, state):
                 if nim not in jadwal_mahasiswa:
                     jadwal_mahasiswa[nim] = set()
 
-                # Cek apakah mahasiswa sudah ada jadwal di slot (hari, jam) ini
+
                 if (hari, jam) in jadwal_mahasiswa[nim]:
-                    konflik += 2 # Terjadi konflik!
+                    konflik += 2
                 else:
                     jadwal_mahasiswa[nim].add((hari, jam))
 
@@ -52,9 +52,6 @@ def objective_function(input_data, state):
     return konflik
 
 def plot_cost_history(cost_history, algorithm_name):
-    """
-    Menampilkan plot dari riwayat nilai cost function terhadap iterasi/langkah perbaikan.
-    """
     plt.figure(figsize=(10, 6))
     plt.plot(cost_history, marker='o', linestyle='-', markersize=4)
     plt.title(f'Konvergensi Cost Function - Algoritma {algorithm_name}')

@@ -28,7 +28,7 @@ def random_neighbor(solusi, input_data, hari, jam, ruangan):
 
 def sideways_move(input_data, maximum_sideways, neighbor_sample=100) : 
     # Inisialisasi: Catat waktu mulai, buat solusi acak, dan hitung cost awalnya.  
-    print(f"Memulai Steepest Ascent") 
+    print(f"Memulai sideways move") 
     print(f"Akan mengevaluasi {neighbor_sample} tetangga di setiap langkah.")
     waktu_mulai = time.perf_counter()
     solusi_awal = initial_state(input_data)
@@ -61,10 +61,10 @@ def sideways_move(input_data, maximum_sideways, neighbor_sample=100) :
             # Pertambahan perhitungan jika terdapat gerakan menyamping
             if cost_terbaik_lokal==cost_function[-1] :
                 sideways_change+=1
-                print(f"Langkah {iterasi+ 1}: Melakukan sideways move ({sideways_change}/{maximum_sideways}). Cost tetap: {cost_function[-1]}")
+                print(f"Langkah {iterasi+ 1}: Melakukan sideways move ({sideways_change}/{maximum_sideways}). Cost tetap: {cost_terbaik_lokal}")
             else : 
                 sideways_change=0
-                print(f"Langkah {iterasi}: Ditemukan tetangga lebih baik. Cost baru: {cost_function[-1]}")
+                print(f"Langkah {iterasi+1}: Ditemukan tetangga lebih baik. Cost baru: {cost_terbaik_lokal}")
             # Perbarui solusi jika ditemukan tetangga yang lebih baik
             solusi = copy.deepcopy(tetangga_terbaik_lokal)
             cost_function.append(cost_terbaik_lokal)
@@ -91,6 +91,7 @@ def sideways_move(input_data, maximum_sideways, neighbor_sample=100) :
     print('\nsolusi akhir :')
     display_schedule(solusi, input_data)
     print('cost akhir :', cost_function[-1], "\n")
+    print(f"Jumlah langkah perbaikan: {iterasi}")
     print(f"Durasi eksekusi: {durasi:.4f} detik")
     return solusi, cost_function, iterasi, durasi
 
