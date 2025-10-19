@@ -91,6 +91,7 @@ def sideways_move(input_data, maximum_sideways, neighbor_sample=100) :
     print('\nsolusi akhir :')
     display_schedule(solusi, input_data)
     print('cost akhir :', cost_function[-1], "\n")
+    print(f"Jumlah langkah perbaikan: {iterasi}")
     print(f"Durasi eksekusi: {durasi:.4f} detik")
     return solusi, cost_function, iterasi, durasi
 
